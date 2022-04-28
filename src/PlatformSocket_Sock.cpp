@@ -204,7 +204,7 @@ namespace sakit
 		if (this->sock == (unsigned int)-1)
 		{
 			this->connected = true;
-			this->sock = socket(this->socketInfo->ai_family, this->socketInfo->ai_socktype, this->socketInfo->ai_protocol);
+			this->sock = (unsigned int)socket(this->socketInfo->ai_family, this->socketInfo->ai_socktype, this->socketInfo->ai_protocol);
 			return this->_checkResult(this->sock, "socket()");
 		}
 		return true;
@@ -225,7 +225,10 @@ namespace sakit
 		if (this->socketInfo == NULL)
 		{
 			this->socketInfo = (addrinfo*)malloc(sizeof(addrinfo));
-			memset(this->socketInfo, 0, sizeof(addrinfo));
+			if (this->socketInfo != NULL)
+			{
+				memset(this->socketInfo, 0, sizeof(addrinfo));
+			}
 		}
 		hmutex::ScopeLock lock;
 		if (*info != NULL)
@@ -281,7 +284,7 @@ namespace sakit
 			return false;
 		}
 		this->_setNonBlocking(true);
-		int result = ::connect(this->sock, this->remoteInfo->ai_addr, this->remoteInfo->ai_addrlen);
+		int result = ::connect(this->sock, this->remoteInfo->ai_addr, (int)this->remoteInfo->ai_addrlen);
 		this->_setNonBlocking(false);
 		if (result != 0) // uses non-blocking
 		{
@@ -344,7 +347,7 @@ namespace sakit
 			return false;
 		}
 		// bind to host:port
-		if (!this->_checkResult(::bind(this->sock, this->localInfo->ai_addr, this->localInfo->ai_addrlen), "bind()"))
+		if (!this->_checkResult(::bind(this->sock, this->localInfo->ai_addr, (int)this->localInfo->ai_addrlen), "bind()"))
 		{
 			return false;
 		}
@@ -455,7 +458,7 @@ namespace sakit
 		}
 		else if (this->remoteInfo != NULL)
 		{
-			result = (int)::sendto(this->sock, data, size, 0, this->remoteInfo->ai_addr, this->remoteInfo->ai_addrlen);
+			result = (int)::sendto(this->sock, data, size, 0, this->remoteInfo->ai_addr, (int)this->remoteInfo->ai_addrlen);
 		}
 		else if (this->address != NULL)
 		{
@@ -575,7 +578,7 @@ namespace sakit
 		socklen_t size = (socklen_t)sizeof(sockaddr_storage);
 		other->address = (sockaddr_storage*)malloc(size);
 		this->_setNonBlocking(true);
-		other->sock = ::accept(this->sock, (sockaddr*)other->address, &size);
+		other->sock = (unsigned int)::accept(this->sock, (sockaddr*)other->address, &size);
 		if (!other->_checkResult(other->sock, "accept()"))
 		{
 			this->_setNonBlocking(false);

@@ -228,7 +228,7 @@ namespace sakit
 			{
 				if (this->chunkSize == 0)
 				{
-					offset = _findSequence(this->raw, (unsigned char*)HTTP_DELIMITER, strlen(HTTP_DELIMITER));
+					offset = _findSequence(this->raw, (unsigned char*)HTTP_DELIMITER, (int)strlen(HTTP_DELIMITER));
 					if (offset < 0)
 					{
 						break; // not enough bytes to read

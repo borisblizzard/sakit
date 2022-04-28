@@ -65,53 +65,53 @@ public:
 		this->name = name;
 	}
 
-	void onConnected(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort)
+	void onConnected(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
 	{
 		hlog::writef(LOG_TAG, "- %s connected to '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onDisconnected(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort)
+	void onDisconnected(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
 	{
 		hlog::writef(LOG_TAG, "- %s disconnected from '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onConnectFailed(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort)
+	void onConnectFailed(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
 	{
 		hlog::errorf(LOG_TAG, "- %s connect failed to '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onDisconnectFailed(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort)
+	void onDisconnectFailed(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
 	{
 		hlog::errorf(LOG_TAG, "- %s disconnect failed from '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onSent(sakit::Socket* socket, int bytes)
+	void onSent(sakit::Socket* socket, int bytes) override
 	{
 		hlog::writef(LOG_TAG, "- %s sent: %d", this->name.cStr(), bytes);
 	}
 
-	void onSendFinished(sakit::Socket* socket)
+	void onSendFinished(sakit::Socket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s send finished", this->name.cStr());
 	}
 
-	void onSendFailed(sakit::Socket* socket)
+	void onSendFailed(sakit::Socket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s send failed", this->name.cStr());
 	}
 
-	void onReceived(sakit::Socket* socket, hstream* stream)
+	void onReceived(sakit::TcpSocket* socket, hstream* stream) override
 	{
 		hlog::writef(LOG_TAG, "- %s received: %d", this->name.cStr(), stream->size());
 		_printReceived(stream);
 	}
 
-	void onReceiveFinished(sakit::TcpSocket* socket)
+	void onReceiveFinished(sakit::Socket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s receive finished", this->name.cStr());
 	}
 
-	void onReceiveFailed(sakit::TcpSocket* socket)
+	void onReceiveFailed(sakit::TcpSocket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s receive failed", this->name.cStr());
 	}

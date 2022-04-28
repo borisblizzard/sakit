@@ -69,12 +69,12 @@ namespace sakit
 		hstr newUrl = url;
 		if (url.startsWith(SAKIT_HTTP_SCHEME))
 		{
-			newUrl = newUrl(strlen(SAKIT_HTTP_SCHEME), -1);
+			newUrl = newUrl((int)strlen(SAKIT_HTTP_SCHEME), -1);
 			this->scheme = SAKIT_HTTP_SCHEME;
 		}
 		else if (url.startsWith(SAKIT_HTTPS_SCHEME))
 		{
-			newUrl = newUrl(strlen(SAKIT_HTTPS_SCHEME), -1);
+			newUrl = newUrl((int)strlen(SAKIT_HTTPS_SCHEME), -1);
 			this->scheme = SAKIT_HTTPS_SCHEME;
 			hlog::warn(logTag, "URL uses HTTPS, but SSL isn't properly supported in SAKit yet: " + url);
 		}
