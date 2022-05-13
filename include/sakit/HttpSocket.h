@@ -124,7 +124,7 @@ namespace sakit
 		bool executeTraceAsync(chstr customBody, hmap<hstr, hstr> customHeaders = hmap<hstr, hstr>());
 		bool executeConnectAsync(chstr customBody, hmap<hstr, hstr> customHeaders = hmap<hstr, hstr>());
 
-		bool abort();
+		bool abort(bool silent = false);
 
 		static unsigned short DefaultPort;
 
@@ -151,7 +151,7 @@ namespace sakit
 		int _receiveHttpDirect(HttpResponse* response);
 
 		bool _canExecute(State state);
-		bool _canAbort(State state);
+		bool _canAbort(State state, bool silent = false);
 
 		hstr _processRequest(chstr method, Url url, chstr customBody, hmap<hstr, hstr> customHeaders);
 

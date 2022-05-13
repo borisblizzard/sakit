@@ -384,10 +384,10 @@ namespace sakit
 		return false;
 	}
 
-	bool HttpSocket::abort()
+	bool HttpSocket::abort(bool silent)
 	{
 		hmutex::ScopeLock lock(&this->mutexState);
-		if (!this->_canAbort(this->state))
+		if (!this->_canAbort(this->state, silent))
 		{
 			return false;
 		}
@@ -422,9 +422,9 @@ namespace sakit
 		return _checkState(state, State::allowedHttpExecuteStates, "execute");
 	}
 
-	bool HttpSocket::_canAbort(State state)
+	bool HttpSocket::_canAbort(State state, bool silent)
 	{
-		return _checkState(state, State::allowedHttpAbortStates, "abort");
+		return _checkState(state, State::allowedHttpAbortStates, "abort", silent);
 	}
 
 	hstr HttpSocket::_processRequest(chstr method, Url url, chstr customBody, hmap<hstr, hstr> customHeaders)
