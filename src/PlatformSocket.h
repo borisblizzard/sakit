@@ -50,32 +50,32 @@ namespace sakit
 		HL_DEFINE_ISSET(connectionLess, ConnectionLess);
 		HL_DEFINE_ISSET(serverMode, ServerMode); // actually used only in WinRT
 
-		bool tryCreateSocket();
-		bool setRemoteAddress(Host remoteHost, unsigned short remotePort);
-		bool setLocalAddress(Host localHost, unsigned short localPort);
-		bool connect(Host remoteHost, unsigned short remotePort, Host& localHost, unsigned short& localPort, float timeout, float retryFrequency);
+		bool tryCreateSocket(hstr& error);
+		bool setRemoteAddress(hstr& error, Host remoteHost, unsigned short remotePort);
+		bool setLocalAddress(hstr& error, Host localHost, unsigned short localPort);
+		bool connect(hstr& error, Host remoteHost, unsigned short remotePort, Host& localHost, unsigned short& localPort, float timeout, float retryFrequency);
 		/// @note Since binding can be done on "any IP" and "any port", the set values are returned.
-		bool bind(Host localHost, unsigned short& localPort);
+		bool bind(hstr& error, Host localHost, unsigned short& localPort);
 		bool disconnect();
-		bool send(hstream* stream, int& sent, int& count);
-		bool receive(hstream* stream, int& maxCount, hmutex* mutex = NULL);
-		bool receiveFrom(hstream* stream, Host& remoteHost, unsigned short& remotePort);
-		bool listen();
-		bool accept(Socket* socket);
+		bool send(hstr& error, hstream* stream, int& sent, int& count);
+		bool receive(hstr& error, hstream* stream, int& maxCount, hmutex* mutex = NULL);
+		bool receiveFrom(hstr& error, hstream* stream, Host& remoteHost, unsigned short& remotePort);
+		bool listen(hstr& error);
+		bool accept(hstr& error, Socket* socket);
 
-		bool broadcast(harray<NetworkAdapter> adapters, unsigned short remotePort, hstream* stream, int count);
-		bool joinMulticastGroup(Host interfaceHost, Host groupAddress);
-		bool leaveMulticastGroup(Host interfaceHost, Host groupAddress);
+		bool broadcast(hstr& error, const harray<NetworkAdapter>& adapters, unsigned short remotePort, hstream* stream, int count);
+		bool joinMulticastGroup(hstr& error, Host interfaceHost, Host groupAddress);
+		bool leaveMulticastGroup(hstr& error, Host interfaceHost, Host groupAddress);
 
-		bool setNagleAlgorithmActive(bool value);
-		bool setMulticastInterface(Host interfaceHost);
-		bool setMulticastTtl(int value);
-		bool setMulticastLoopback(bool value);
+		bool setNagleAlgorithmActive(hstr& error, bool value);
+		bool setMulticastInterface(hstr& error, Host interfaceHost);
+		bool setMulticastTtl(hstr& error, int value);
+		bool setMulticastLoopback(hstr& error, bool value);
 
-		static Host resolveHost(Host domain);
-		static Host resolveIp(Host ip);
-		static unsigned short resolveServiceName(chstr serviceName);
-		static harray<NetworkAdapter> getNetworkAdapters();
+		static Host resolveHost(hstr& error, Host domain);
+		static Host resolveIp(hstr& error, Host ip);
+		static unsigned short resolveServiceName(hstr& error, chstr serviceName);
+		static harray<NetworkAdapter> getNetworkAdapters(hstr& error);
 		
 		static void platformInit();
 		static void platformDestroy();
@@ -94,9 +94,9 @@ namespace sakit
 		struct addrinfo* remoteInfo;
 		struct sockaddr_storage* address;
 
-		bool _setAddress(Host& host, unsigned short& port, addrinfo** info);
-		bool _checkReceivedCount(unsigned long* receivedCount);
-		bool _checkResult(int result, chstr functionName, bool disconnectOnError = true);
+		bool _setAddress(hstr& error, Host& host, unsigned short& port, addrinfo** info);
+		bool _checkReceivedCount(hstr& error, unsigned long* receivedCount);
+		bool _checkResult(hstr& error, int result, chstr functionName, bool disconnectOnError = true);
 		void _getLocalHostPort(Host& host, unsigned short& port);
 #else
 		// there is no other way to make this work
@@ -180,7 +180,7 @@ namespace sakit
 
 		bool _setNonBlocking(bool value);
 
-		static bool _printLastError(chstr basicMessage, int code = 0);
+		static bool _printLastError(hstr& error, chstr basicMessage, int code = 0);
 
 	};
 

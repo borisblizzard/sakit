@@ -123,6 +123,11 @@ namespace sakit
 				*this->_state = State::Connected;
 			}
 		}
+		if (this->_thread->lastError != "")
+		{
+			this->_getLastError() = this->_thread->lastError;
+			this->_thread->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		// delegate calls
@@ -162,7 +167,7 @@ namespace sakit
 		lock.release();
 		Host localHost;
 		unsigned short localPort = 0;
-		bool result = this->_socket->connect(remoteHost, remotePort, localHost, localPort, *this->_timeout, *this->_retryFrequency);
+		bool result = this->_socket->connect(this->_getLastError(), remoteHost, remotePort, localHost, localPort, *this->_timeout, *this->_retryFrequency);
 		lock.acquire(this->_mutexState);
 		if (result)
 		{

@@ -43,10 +43,11 @@ namespace sakit
 		Host remoteHost;
 		unsigned short remotePort = 0;
 		hstream* stream = new hstream();
+		hstr error;
 		hmutex::ScopeLock lock;
 		while (this->isRunning() && this->executing)
 		{
-			if (this->socket->receiveFrom(stream, remoteHost, remotePort) && stream->size() > 0)
+			if (this->socket->receiveFrom(error, stream, remoteHost, remotePort) && stream->size() > 0)
 			{
 				stream->rewind();
 				lock.acquire(&this->streamsMutex);
@@ -57,6 +58,12 @@ namespace sakit
 				remoteHost = Host();
 				remotePort = 0;
 				stream = new hstream();
+			}
+			else
+			{
+				lock.acquire(&this->resultMutex);
+				this->lastError = error;
+				lock.release();
 			}
 			hthread::sleep(*this->retryFrequency * 1000.0f);
 		}

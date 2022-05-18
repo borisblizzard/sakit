@@ -40,6 +40,11 @@ namespace sakit
 		}
 	}
 
+	hstr& Server::_getLastError()
+	{
+		return this->lastError;
+	}
+
 	bool Server::isRunning()
 	{
 		hmutex::ScopeLock lock(&this->mutexState);
@@ -82,6 +87,11 @@ namespace sakit
 		}
 		this->serverThread->result = State::Idle;
 		this->state = State::Bound;
+		if (this->serverThread->lastError != "")
+		{
+			this->lastError = this->serverThread->lastError;
+			this->serverThread->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		// delegate calls

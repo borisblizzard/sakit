@@ -45,6 +45,7 @@ namespace sakit
 		PlatformSocket* socket;
 		Host host;
 		unsigned short port;
+		hstr lastError;
 		hmutex resultMutex;
 
 		virtual void _updateProcess() = 0;

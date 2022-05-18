@@ -35,14 +35,16 @@ namespace sakit
 	{
 		int count = (int)this->stream->size();
 		int sent = 0;
+		hstr error;
 		hmutex::ScopeLock lock;
 		while (this->isRunning() && this->executing)
 		{
 			sent = 0;
-			if (!this->socket->send(this->stream, count, sent))
+			if (!this->socket->send(error, this->stream, count, sent))
 			{
 				lock.acquire(&this->resultMutex);
 				this->result = State::Failed;
+				this->lastError = error;
 				lock.release();
 				this->stream->clear();
 				return;

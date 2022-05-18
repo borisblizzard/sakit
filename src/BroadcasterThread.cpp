@@ -32,9 +32,11 @@ namespace sakit
 
 	void BroadcasterThread::_updateProcess()
 	{
-		bool result = this->socket->broadcast(this->adapters, this->remotePort, this->stream, (int)this->stream->size());
+		hstr error;
+		bool result = this->socket->broadcast(error, this->adapters, this->remotePort, this->stream, (int)this->stream->size());
 		hmutex::ScopeLock lock(&this->resultMutex);
 		this->result = (result ? State::Finished : State::Failed);
+		this->lastError = error;
 		this->stream->clear();
 	}
 

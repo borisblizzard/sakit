@@ -53,6 +53,11 @@ namespace sakit
 			this->udpServerThread->remotePorts.clear();
 			this->udpServerThread->streams.clear();
 		}
+		if (this->udpServerThread->lastError != "")
+		{
+			this->lastError = this->udpServerThread->lastError;
+			this->udpServerThread->lastError = "";
+		}
 		lockThreadStreams.release();
 		lockThreadResult.release();
 		lock.release();
@@ -77,7 +82,7 @@ namespace sakit
 		bool result = false;
 		while (true)
 		{
-			if (this->socket->receiveFrom(stream, host, port))
+			if (this->socket->receiveFrom(this->lastError, stream, host, port))
 			{
 				if (stream->size() > 0)
 				{

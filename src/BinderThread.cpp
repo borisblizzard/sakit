@@ -25,9 +25,11 @@ namespace sakit
 
 	void BinderThread::_updateBinding()
 	{
-		bool result = this->socket->bind(this->host, this->port);
+		hstr error;
+		bool result = this->socket->bind(error, this->host, this->port);
 		hmutex::ScopeLock lock(&this->resultMutex);
 		this->result = (result ? State::Finished : State::Failed);
+		this->lastError = error;
 	}
 
 	void BinderThread::_updateUnbinding()

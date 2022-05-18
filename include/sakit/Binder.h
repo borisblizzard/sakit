@@ -45,6 +45,8 @@ namespace sakit
 	protected:
 		Binder(PlatformSocket* socket, BinderDelegate* binderDelegate);
 
+		virtual hstr& _getLastError() = 0;
+
 		void _integrate(State* stateValue, hmutex* mutexStateValue, Host* localHost, unsigned short* localPort);
 		void _update(float timeDelta = 0.0f);
 

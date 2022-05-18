@@ -40,10 +40,12 @@ namespace sakit
 	{
 		Host localHost;
 		unsigned short localPort = 0;
-		if (!this->socket->isConnected() && !this->socket->connect(this->host, this->port, localHost, localPort, *this->timeout, *this->retryFrequency))
+		hstr error;
+		if (!this->socket->isConnected() && !this->socket->connect(error, this->host, this->port, localHost, localPort, *this->timeout, *this->retryFrequency))
 		{
 			hmutex::ScopeLock lock(&this->resultMutex);
 			this->result = State::Failed;
+			this->lastError = error;
 			lock.release();
 			this->executing = false;
 		}
@@ -53,12 +55,14 @@ namespace sakit
 	{
 		int sentCount = 0;
 		int count = (int)this->stream->size();
+		hstr error;
 		while (this->isRunning() && this->executing)
 		{
-			if (!this->socket->send(this->stream, count, sentCount))
+			if (!this->socket->send(error, this->stream, count, sentCount))
 			{
 				hmutex::ScopeLock lock(&this->resultMutex);
 				this->result = State::Failed;
+				this->lastError = error;
 				lock.release();
 				this->executing = false;
 				this->socket->disconnect();
@@ -82,12 +86,16 @@ namespace sakit
 		int64_t size = 0LL;
 		int64_t lastSize = 0LL;
 		int64_t position = 0LL;
+		hstr error;
 		// this implementation differs slightly from HttpSocket::_receiveHttpDirect() due to required mutex locking
 		while (this->isRunning() && this->executing)
 		{
 			maxCount = HTTP_SOCKET_THREAD_BUFFER_SIZE;
-			if (!this->socket->receive(&stream, maxCount))
+			if (!this->socket->receive(error, &stream, maxCount))
 			{
+				lock.acquire(&this->resultMutex);
+				this->lastError = error;
+				lock.release();
 				if (stream.size() > 0)
 				{
 					stream.rewind();
@@ -160,6 +168,7 @@ namespace sakit
 		else
 		{
 			this->result = State::Failed;
+			this->lastError = "HTTP data not fully received"
 			this->socket->disconnect();
 		}
 	}

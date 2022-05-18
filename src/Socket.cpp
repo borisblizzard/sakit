@@ -83,6 +83,11 @@ namespace sakit
 		}
 		this->sender->result = State::Idle;
 		this->state = (this->state == State::SendingReceiving ? State::Receiving : this->idleState);
+		if (this->sender->lastError != "")
+		{
+			this->lastError = this->sender->lastError;
+			this->sender->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		if (sentCount > 0)

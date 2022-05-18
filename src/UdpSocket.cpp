@@ -41,6 +41,11 @@ namespace sakit
 		delete this->broadcaster;
 	}
 
+	hstr& UdpSocket::_getLastError()
+	{
+		return this->lastError;
+	}
+
 	bool UdpSocket::hasDestination() const
 	{
 		return this->socket->isConnected();
@@ -66,7 +71,7 @@ namespace sakit
 		this->state = State::Connecting; // just a precaution
 		lock.release();
 		// this is not a real connect on UDP, it just does its job of setting a proper remote host
-		bool result = this->socket->connect(remoteHost, remotePort, this->localHost, this->localPort, this->timeout, this->retryFrequency);
+		bool result = this->socket->connect(this->lastError, remoteHost, remotePort, this->localHost, this->localPort, this->timeout, this->retryFrequency);
 		lock.acquire(&this->mutexState);
 		if (result)
 		{
@@ -90,7 +95,7 @@ namespace sakit
 			return false;
 		}
 		lock.release();
-		bool result = this->socket->joinMulticastGroup(interfaceHost, groupAddress);
+		bool result = this->socket->joinMulticastGroup(this->lastError, interfaceHost, groupAddress);
 		if (result)
 		{
 			this->multicastHosts += std::pair<Host, Host>(interfaceHost, groupAddress);
@@ -112,7 +117,7 @@ namespace sakit
 			return false;
 		}
 		lock.release();
-		bool result = this->socket->leaveMulticastGroup(interfaceHost, groupAddress);
+		bool result = this->socket->leaveMulticastGroup(this->lastError, interfaceHost, groupAddress);
 		if (result)
 		{
 			this->multicastHosts -= pair;
@@ -122,17 +127,17 @@ namespace sakit
 
 	bool UdpSocket::setMulticastInterface(Host interfaceHost)
 	{
-		return this->socket->setMulticastInterface(interfaceHost);
+		return this->socket->setMulticastInterface(this->lastError, interfaceHost);
 	}
 
 	bool UdpSocket::setMulticastTtl(int value)
 	{
-		return this->socket->setMulticastTtl(value);
+		return this->socket->setMulticastTtl(this->lastError, value);
 	}
 
 	bool UdpSocket::setMulticastLoopback(bool value)
 	{
-		return this->socket->setMulticastLoopback(value);
+		return this->socket->setMulticastLoopback(this->lastError, value);
 	}
 
 	void UdpSocket::update(float timeDelta)
@@ -148,6 +153,11 @@ namespace sakit
 		}
 		this->broadcaster->result = State::Idle;
 		this->state = (this->state == State::SendingReceiving ? State::Receiving : this->idleState);
+		if (this->broadcaster->lastError != "")
+		{
+			this->lastError = this->broadcaster->lastError;
+			this->broadcaster->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		// delegate calls
@@ -193,6 +203,11 @@ namespace sakit
 		}
 		this->receiver->result = State::Idle;
 		this->state = (this->state == State::SendingReceiving ? State::Sending : this->idleState);
+		if (this->receiver->lastError != "")
+		{
+			this->lastError = this->receiver->lastError;
+			this->receiver->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		for_iter (i, 0, streams.size())
@@ -237,7 +252,7 @@ namespace sakit
 	void UdpSocket::_activateConnection(Host remoteHost, unsigned short remotePort, Host localHost, unsigned short localPort)
 	{
 		SocketBase::_activateConnection(remoteHost, remotePort, localHost, localPort);
-		this->socket->setRemoteAddress(remoteHost, remotePort);
+		this->socket->setRemoteAddress(this->lastError, remoteHost, remotePort);
 	}
 
 	bool UdpSocket::broadcast(harray<NetworkAdapter> adapters, unsigned short remotePort, hstream* stream, int count)
@@ -253,7 +268,7 @@ namespace sakit
 		}
 		this->state = (this->state == State::Receiving ? State::SendingReceiving : State::Sending);
 		lock.release();
-		bool result = this->socket->broadcast(adapters, remotePort, stream, count);
+		bool result = this->socket->broadcast(this->lastError, adapters, remotePort, stream, count);
 		lock.acquire(&this->mutexState);
 		this->state = (this->state == State::SendingReceiving ? State::Receiving : this->idleState);
 		return result;
@@ -261,7 +276,7 @@ namespace sakit
 
 	bool UdpSocket::broadcast(unsigned short remotePort, hstream* stream, int count)
 	{
-		return this->broadcast(PlatformSocket::getNetworkAdapters(), remotePort, stream, count);
+		return this->broadcast(PlatformSocket::getNetworkAdapters(this->lastError), remotePort, stream, count);
 	}
 
 	bool UdpSocket::broadcast(harray<NetworkAdapter> adapters, unsigned short remotePort, chstr data)
@@ -277,7 +292,7 @@ namespace sakit
 		hstream stream;
 		stream.write(data);
 		stream.rewind();
-		return this->broadcast(PlatformSocket::getNetworkAdapters(), remotePort, &stream, (int)stream.size());
+		return this->broadcast(PlatformSocket::getNetworkAdapters(this->lastError), remotePort, &stream, (int)stream.size());
 	}
 
 	bool UdpSocket::broadcastAsync(harray<NetworkAdapter> adapters, unsigned short remotePort, hstream* stream, int count)
@@ -305,7 +320,7 @@ namespace sakit
 
 	bool UdpSocket::broadcastAsync(unsigned short remotePort, hstream* stream, int count)
 	{
-		return this->broadcastAsync(PlatformSocket::getNetworkAdapters(), remotePort, stream, count);
+		return this->broadcastAsync(PlatformSocket::getNetworkAdapters(this->lastError), remotePort, stream, count);
 	}
 
 	bool UdpSocket::broadcastAsync(harray<NetworkAdapter> adapters, unsigned short remotePort, chstr data)
@@ -321,7 +336,7 @@ namespace sakit
 		hstream stream;
 		stream.write(data);
 		stream.rewind();
-		return this->broadcastAsync(PlatformSocket::getNetworkAdapters(), remotePort, &stream, (int)stream.size());
+		return this->broadcastAsync(PlatformSocket::getNetworkAdapters(this->lastError), remotePort, &stream, (int)stream.size());
 	}
 
 	bool UdpSocket::_canSetDestination(State state)

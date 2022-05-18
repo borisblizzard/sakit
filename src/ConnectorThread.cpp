@@ -29,7 +29,8 @@ namespace sakit
 	{
 		Host localHost;
 		unsigned short localPort = 0;
-		bool result = this->socket->connect(this->host, this->port, localHost, localPort, *this->timeout, *this->retryFrequency);
+		hstr error;
+		bool result = this->socket->connect(error, this->host, this->port, localHost, localPort, *this->timeout, *this->retryFrequency);
 		hmutex::ScopeLock lock(&this->resultMutex);
 		if (result)
 		{
@@ -40,6 +41,7 @@ namespace sakit
 		else
 		{
 			this->result = State::Failed;
+			this->lastError = error;
 		}
 	}
 

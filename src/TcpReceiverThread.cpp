@@ -31,13 +31,15 @@ namespace sakit
 	void TcpReceiverThread::_updateProcess()
 	{
 		int remaining = this->maxValue;
+		hstr error;
 		hmutex::ScopeLock lock;
 		while (this->isRunning() && this->executing)
 		{
-			if (!this->socket->receive(this->stream, remaining, &this->streamMutex))
+			if (!this->socket->receive(error, this->stream, remaining, &this->streamMutex))
 			{
 				lock.acquire(&this->resultMutex);
 				this->result = State::Failed;
+				this->lastError = error;
 				return;
 			}
 			if (this->maxValue > 0 && remaining == 0)

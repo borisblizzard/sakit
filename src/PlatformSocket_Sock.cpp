@@ -196,39 +196,42 @@ namespace sakit
 	{
 		// set to blocking or non-blocking
 		int setValue = (value ? 1 : 0);
-		return this->_checkResult(ioctlsocket(this->sock, FIONBIO, (unsigned long*)&setValue), "ioctlsocket()");
+		hstr unusedError;
+		return this->_checkResult(unusedError, ioctlsocket(this->sock, FIONBIO, (unsigned long*)&setValue), "ioctlsocket()");
 	}
 
-	bool PlatformSocket::tryCreateSocket()
+	bool PlatformSocket::tryCreateSocket(hstr& error)
 	{
 		if (this->sock == (unsigned int)-1)
 		{
 			this->connected = true;
 			this->sock = (unsigned int)socket(this->socketInfo->ai_family, this->socketInfo->ai_socktype, this->socketInfo->ai_protocol);
-			return this->_checkResult(this->sock, "socket()");
+			return this->_checkResult(error, this->sock, "socket()");
 		}
 		return true;
 	}
 
-	bool PlatformSocket::setRemoteAddress(Host remoteHost, unsigned short remotePort)
+	bool PlatformSocket::setRemoteAddress(hstr& error, Host remoteHost, unsigned short remotePort)
 	{
-		return this->_setAddress(remoteHost, remotePort, &this->remoteInfo);
+		return this->_setAddress(error, remoteHost, remotePort, &this->remoteInfo);
 	}
 
-	bool PlatformSocket::setLocalAddress(Host localHost, unsigned short localPort)
+	bool PlatformSocket::setLocalAddress(hstr& error, Host localHost, unsigned short localPort)
 	{
-		return this->_setAddress(localHost, localPort, &this->localInfo);
+		return this->_setAddress(error, localHost, localPort, &this->localInfo);
 	}
 
-	bool PlatformSocket::_setAddress(Host& host, unsigned short& port, addrinfo** info)
+	bool PlatformSocket::_setAddress(hstr& error, Host& host, unsigned short& port, addrinfo** info)
 	{
 		if (this->socketInfo == NULL)
 		{
 			this->socketInfo = (addrinfo*)malloc(sizeof(addrinfo));
-			if (this->socketInfo != NULL)
+			if (this->socketInfo == NULL)
 			{
-				memset(this->socketInfo, 0, sizeof(addrinfo));
+				error = "Not enough memory";
+				return false;
 			}
+			memset(this->socketInfo, 0, sizeof(addrinfo));
 		}
 		hmutex::ScopeLock lock;
 		if (*info != NULL)
@@ -253,7 +256,8 @@ namespace sakit
 #endif
 		if (result != 0)
 		{
-			hlog::error(logTag, "getaddrinfo() " + __gai_strerror(result));
+			error = "getaddrinfo() " + __gai_strerror(result) + " (No Internet connection?)";
+			hlog::error(logTag, error);
 			lock.release();
 			this->disconnect();
 			return false;
@@ -265,13 +269,13 @@ namespace sakit
 		return true;
 	}
 
-	bool PlatformSocket::connect(Host remoteHost, unsigned short remotePort, Host& localHost, unsigned short& localPort, float timeout, float retryFrequency)
+	bool PlatformSocket::connect(hstr& error, Host remoteHost, unsigned short remotePort, Host& localHost, unsigned short& localPort, float timeout, float retryFrequency)
 	{
-		if (!this->setRemoteAddress(remoteHost, remotePort))
+		if (!this->setRemoteAddress(error, remoteHost, remotePort))
 		{
 			return false;
 		}
-		if (!this->tryCreateSocket())
+		if (!this->tryCreateSocket(error))
 		{
 			return false;
 		}
@@ -279,7 +283,7 @@ namespace sakit
 		{
 			return true;
 		}
-		if (!this->setNagleAlgorithmActive(false))
+		if (!this->setNagleAlgorithmActive(error, false))
 		{
 			return false;
 		}
@@ -288,7 +292,7 @@ namespace sakit
 		this->_setNonBlocking(false);
 		if (result != 0) // uses non-blocking
 		{
-			if (PlatformSocket::_printLastError("connect()")) // failed and actual error
+			if (PlatformSocket::_printLastError(error, "connect()")) // failed and actual error
 			{
 				this->disconnect();
 				return false;
@@ -311,22 +315,23 @@ namespace sakit
 			result = select(this->sock + 1, NULL, &writeSet, NULL, &interval);
 			if (result == 0)
 			{
-				hlog::error(logTag, "Unable to connect, timed out.");
+				error = "Unable to connect, timed out.";
+				hlog::error(logTag, error);
 				this->disconnect();
 				return false;
 			}
-			if (!this->_checkResult(result, "select()"))
+			if (!this->_checkResult(error, result, "select()"))
 			{
 				return false;
 			}
-			int error;
-			socklen_t size = sizeof(error);
-			result = getsockopt(this->sock, SOL_SOCKET, SO_ERROR, (char*)&error, &size);
-			if (!this->_checkResult(result, "getsockopt()"))
+			int errorCode;
+			socklen_t size = sizeof(errorCode);
+			result = getsockopt(this->sock, SOL_SOCKET, SO_ERROR, (char*)&errorCode, &size);
+			if (!this->_checkResult(error, result, "getsockopt()"))
 			{
 				return false;
 			}
-			if (PlatformSocket::_printLastError("", error))
+			if (PlatformSocket::_printLastError(error, "", errorCode))
 			{
 				this->disconnect();
 				return false;
@@ -336,18 +341,18 @@ namespace sakit
 		return true;
 	}
 
-	bool PlatformSocket::bind(Host localHost, unsigned short& localPort)
+	bool PlatformSocket::bind(hstr& error, Host localHost, unsigned short& localPort)
 	{
-		if (!this->setLocalAddress(localHost, localPort))
+		if (!this->setLocalAddress(error, localHost, localPort))
 		{
 			return false;
 		}
-		if (!this->tryCreateSocket())
+		if (!this->tryCreateSocket(error))
 		{
 			return false;
 		}
 		// bind to host:port
-		if (!this->_checkResult(::bind(this->sock, this->localInfo->ai_addr, (int)this->localInfo->ai_addrlen), "bind()"))
+		if (!this->_checkResult(error, ::bind(this->sock, this->localInfo->ai_addr, (int)this->localInfo->ai_addrlen), "bind()"))
 		{
 			return false;
 		}
@@ -373,44 +378,44 @@ namespace sakit
 		port = __ntohs(address.sin_port);
 	}
 
-	bool PlatformSocket::joinMulticastGroup(Host interfaceHost, Host groupAddress)
+	bool PlatformSocket::joinMulticastGroup(hstr& error, Host interfaceHost, Host groupAddress)
 	{
 		ip_mreq group;
 		group.imr_interface.s_addr = IN_ADDRT_T_TYPECAST __inet_addr(interfaceHost.toString().cStr());
 		group.imr_multiaddr.s_addr = IN_ADDRT_T_TYPECAST __inet_addr(groupAddress.toString().cStr());
-		return this->_checkResult(setsockopt(this->sock, IPPROTO_IP, IP_ADD_MEMBERSHIP, (char*)&group, sizeof(ip_mreq)), "setsockopt()");
+		return this->_checkResult(error, setsockopt(this->sock, IPPROTO_IP, IP_ADD_MEMBERSHIP, (char*)&group, sizeof(ip_mreq)), "setsockopt()");
 	}
 
-	bool PlatformSocket::leaveMulticastGroup(Host interfaceHost, Host groupAddress)
+	bool PlatformSocket::leaveMulticastGroup(hstr& error, Host interfaceHost, Host groupAddress)
 	{
 		ip_mreq group;
 		group.imr_interface.s_addr = IN_ADDRT_T_TYPECAST __inet_addr(interfaceHost.toString().cStr());
 		group.imr_multiaddr.s_addr = IN_ADDRT_T_TYPECAST __inet_addr(groupAddress.toString().cStr());
-		return this->_checkResult(setsockopt(this->sock, IPPROTO_IP, IP_DROP_MEMBERSHIP, (char*)&group, sizeof(ip_mreq)), "setsockopt()");
+		return this->_checkResult(error, setsockopt(this->sock, IPPROTO_IP, IP_DROP_MEMBERSHIP, (char*)&group, sizeof(ip_mreq)), "setsockopt()");
 	}
 
-	bool PlatformSocket::setNagleAlgorithmActive(bool value)
+	bool PlatformSocket::setNagleAlgorithmActive(hstr& error, bool value)
 	{
 		int noDelay = (value ? 0 : 1);
-		return this->_checkResult(setsockopt(this->sock, IPPROTO_TCP, TCP_NODELAY, (char*)&noDelay, sizeof(int)), "setsockopt()");
+		return this->_checkResult(error, setsockopt(this->sock, IPPROTO_TCP, TCP_NODELAY, (char*)&noDelay, sizeof(int)), "setsockopt()");
 	}
 
-	bool PlatformSocket::setMulticastInterface(Host interfaceHost)
+	bool PlatformSocket::setMulticastInterface(hstr& error, Host interfaceHost)
 	{
 		in_addr local;
 		local.s_addr = IN_ADDRT_T_TYPECAST __inet_addr(interfaceHost.toString().cStr());
-		return this->_checkResult(setsockopt(this->sock, IPPROTO_IP, IP_MULTICAST_IF, (char*)&local, sizeof(in_addr)), "setsockopt()");
+		return this->_checkResult(error, setsockopt(this->sock, IPPROTO_IP, IP_MULTICAST_IF, (char*)&local, sizeof(in_addr)), "setsockopt()");
 	}
 
-	bool PlatformSocket::setMulticastTtl(int value)
+	bool PlatformSocket::setMulticastTtl(hstr& error, int value)
 	{
-		return this->_checkResult(setsockopt(this->sock, IPPROTO_IP, IP_MULTICAST_TTL, (char*)&value, sizeof(int)), "setsockopt()");
+		return this->_checkResult(error, setsockopt(this->sock, IPPROTO_IP, IP_MULTICAST_TTL, (char*)&value, sizeof(int)), "setsockopt()");
 	}
 
-	bool PlatformSocket::setMulticastLoopback(bool value)
+	bool PlatformSocket::setMulticastLoopback(hstr& error, bool value)
 	{
 		int loopBack = (value ? 1 : 0);
-		return this->_checkResult(setsockopt(this->sock, IPPROTO_IP, IP_MULTICAST_LOOP, (char*)&loopBack, sizeof(int)), "setsockopt()");
+		return this->_checkResult(error, setsockopt(this->sock, IPPROTO_IP, IP_MULTICAST_LOOP, (char*)&loopBack, sizeof(int)), "setsockopt()");
 	}
 
 	bool PlatformSocket::disconnect()
@@ -447,7 +452,7 @@ namespace sakit
 		return previouslyConnected;
 	}
 
-	bool PlatformSocket::send(hstream* stream, int& count, int& sent)
+	bool PlatformSocket::send(hstr& error, hstream* stream, int& count, int& sent)
 	{
 		const char* data = (const char*)&(*stream)[(int)stream->position()];
 		int size = hmin((int)(stream->size() - stream->position()), count);
@@ -468,6 +473,7 @@ namespace sakit
 		{
 			hlog::warn(logTag, "Trying to send without a remote host!");
 		}
+		this->_checkResult(error, 0, "sendto()");
 		if (result >= 0)
 		{
 			stream->seek(result);
@@ -478,10 +484,10 @@ namespace sakit
 		return false;
 	}
 
-	bool PlatformSocket::receive(hstream* stream, int& maxCount, hmutex* mutex)
+	bool PlatformSocket::receive(hstr& error, hstream* stream, int& maxCount, hmutex* mutex)
 	{
 		unsigned long receivedCount = 0;
-		if (!this->_checkReceivedCount(&receivedCount))
+		if (!this->_checkReceivedCount(error, &receivedCount))
 		{
 			return false;
 		}
@@ -495,7 +501,7 @@ namespace sakit
 			readCount = hmin(readCount, maxCount);
 		}
 		readCount = (int)recv(this->sock, this->receiveBuffer, readCount, 0);
-		if (!this->_checkResult(readCount, "recv()", false))
+		if (!this->_checkResult(error, readCount, "recv()", false))
 		{
 			return false;
 		}
@@ -509,10 +515,10 @@ namespace sakit
 		return true;
 	}
 
-	bool PlatformSocket::receiveFrom(hstream* stream, Host& remoteHost, unsigned short& remotePort)
+	bool PlatformSocket::receiveFrom(hstr& error, hstream* stream, Host& remoteHost, unsigned short& remotePort)
 	{
 		unsigned long receivedCount = 0;
-		if (!this->_checkReceivedCount(&receivedCount))
+		if (!this->_checkReceivedCount(error, &receivedCount))
 		{
 			return false;
 		}
@@ -525,12 +531,12 @@ namespace sakit
 		socklen_t size = (socklen_t)sizeof(sockaddr_storage);
 		this->_setNonBlocking(true);
 		read = (int)recvfrom(this->sock, this->receiveBuffer, read, 0, (sockaddr*)&address, &size);
-		if (!this->_checkResult(read, "recvfrom()"))
+		bool check = this->_checkResult(error, read, "recvfrom()");
+		this->_setNonBlocking(false);
+		if (!check)
 		{
-			this->_setNonBlocking(false);
 			return false;
 		}
-		this->_setNonBlocking(false);
 		if (read > 0)
 		{
 			stream->writeRaw(this->receiveBuffer, read);
@@ -546,7 +552,7 @@ namespace sakit
 		return true;
 	}
 
-	bool PlatformSocket::_checkReceivedCount(unsigned long* receivedCount)
+	bool PlatformSocket::_checkReceivedCount(hstr& error, unsigned long* receivedCount)
 	{
 #ifndef _WIN32 // Unix requires a select() call before using ioctl/ioctlsocket
 		timeval interval = {0, 1};
@@ -564,27 +570,27 @@ namespace sakit
 		}
 #endif
 		// control socket IO
-		return this->_checkResult(ioctlsocket(this->sock, FIONREAD, (unsigned long*)receivedCount), "ioctlsocket()", false);
+		return this->_checkResult(error, ioctlsocket(this->sock, FIONREAD, (unsigned long*)receivedCount), "ioctlsocket()", false);
 	}
 
-	bool PlatformSocket::listen()
+	bool PlatformSocket::listen(hstr& error)
 	{
-		return this->_checkResult(::listen(this->sock, SOMAXCONN), "listen()", false);
+		return this->_checkResult(error, ::listen(this->sock, SOMAXCONN), "listen()", false);
 	}
 
-	bool PlatformSocket::accept(Socket* socket)
+	bool PlatformSocket::accept(hstr& error, Socket* socket)
 	{
 		PlatformSocket* other = socket->socket;
 		socklen_t size = (socklen_t)sizeof(sockaddr_storage);
 		other->address = (sockaddr_storage*)malloc(size);
 		this->_setNonBlocking(true);
 		other->sock = (unsigned int)::accept(this->sock, (sockaddr*)other->address, &size);
-		if (!other->_checkResult(other->sock, "accept()"))
+		bool check = other->_checkResult(error, other->sock, "accept()");
+		this->_setNonBlocking(false);
+		if (!check)
 		{
-			this->_setNonBlocking(false);
 			return false;
 		}
-		this->_setNonBlocking(false);
 		// get the IP and port of the connected client
 		char hostString[NI_MAXHOST] = {'\0'};
 		char portString[NI_MAXSERV] = {'\0'};
@@ -599,11 +605,11 @@ namespace sakit
 		return true;
 	}
 
-	bool PlatformSocket::_checkResult(int result, chstr functionName, bool disconnectOnError)
+	bool PlatformSocket::_checkResult(hstr& error, int result, chstr functionName, bool disconnectOnError)
 	{
 		if (result < 0)
 		{
-			PlatformSocket::_printLastError(functionName);
+			PlatformSocket::_printLastError(error, functionName);
 			if (disconnectOnError)
 			{
 				this->disconnect();
@@ -613,12 +619,12 @@ namespace sakit
 		return true;
 	}
 
-	bool PlatformSocket::broadcast(harray<NetworkAdapter> adapters, unsigned short port, hstream* stream, int count)
+	bool PlatformSocket::broadcast(hstr& error, const harray<NetworkAdapter>& adapters, unsigned short port, hstream* stream, int count)
 	{
 		const char* data = (const char*)&(*stream)[(int)stream->position()];
 		int size = hmin((int)(stream->size() - stream->position()), count);
 		int broadcast = 1;
-		if (!this->_checkResult(setsockopt(this->sock, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast)), "setsockopt", false))
+		if (!this->_checkResult(error, setsockopt(this->sock, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast)), "setsockopt", false))
 		{
 			return false;
 		}
@@ -637,14 +643,14 @@ namespace sakit
 		{
 			address.sin_addr.s_addr = IN_ADDRT_T_TYPECAST __inet_addr((*it).toString().cStr());
 			result = (int)sendto(this->sock, data, size, 0, (sockaddr*)&address, addrSize);
-			if (this->_checkResult(result, "sendto", false) && result > 0)
+			if (this->_checkResult(error, result, "sendto()", false) && result > 0)
 			{
 				maxResult = hmax(result, maxResult);
 			}
 		}
 		broadcast = 0;
 		// this one must not fail or the socket will be in an unconsistent state
-		if (!this->_checkResult(setsockopt(this->sock, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast)), "setsockopt"))
+		if (!this->_checkResult(error, setsockopt(this->sock, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast)), "setsockopt"))
 		{
 			return false;
 		}
@@ -656,7 +662,7 @@ namespace sakit
 		return false;
 	}
 
-	Host PlatformSocket::resolveHost(Host domain)
+	Host PlatformSocket::resolveHost(hstr& error, Host domain)
 	{
 		addrinfo hints;
 		addrinfo* info;
@@ -666,7 +672,8 @@ namespace sakit
 		int result = getaddrinfo(domain.toString().cStr(), NULL, &hints, &info);
 		if (result != 0)
 		{
-			hlog::error(logTag, __gai_strerror(result));
+			error = __gai_strerror(result) + " (No Internet connection?)";
+			hlog::error(logTag, error);
 			return Host();
 		}
 		lock.release();
@@ -678,7 +685,7 @@ namespace sakit
 		return Host(__inet_ntoa(address));
 	}
 
-	Host PlatformSocket::resolveIp(Host ip)
+	Host PlatformSocket::resolveIp(hstr& error, Host ip)
 	{
 		sockaddr_in address;
 		address.sin_family = FAMILY_CONNECT_INET;
@@ -688,13 +695,14 @@ namespace sakit
 		int result = getnameinfo((sockaddr*)&address, sizeof(address), hostName, sizeof(hostName), NULL, 0, NI_NUMERICHOST);
 		if (result != 0)
 		{
-			hlog::error(logTag, __gai_strerror(result));
+			error = __gai_strerror(result) + " (No Internet connection?)";
+			hlog::error(logTag, error);
 			return Host();
 		}
 		return Host(hostName);
 	}
 
-	unsigned short PlatformSocket::resolveServiceName(chstr serviceName)
+	unsigned short PlatformSocket::resolveServiceName(hstr& error, chstr serviceName)
 	{
 		addrinfo hints;
 		addrinfo* info;
@@ -704,7 +712,8 @@ namespace sakit
 		int result = getaddrinfo(NULL, serviceName.cStr(), &hints, &info);
 		if (result != 0)
 		{
-			hlog::error(logTag, __gai_strerror(result));
+			error = __gai_strerror(result) + " (No Internet connection?)";
+			hlog::error(logTag, error);
 			return 0;
 		}
 		lock.release();
@@ -714,7 +723,7 @@ namespace sakit
 		return port;
 	}
 
-	harray<NetworkAdapter> PlatformSocket::getNetworkAdapters()
+	harray<NetworkAdapter> PlatformSocket::getNetworkAdapters(hstr& error)
 	{
 		harray<NetworkAdapter> result;
 #ifdef _WIN32
@@ -723,7 +732,8 @@ namespace sakit
 		info = (IP_ADAPTER_INFO*)malloc(sizeof(IP_ADAPTER_INFO));
 		if (info == NULL)
 		{
-			hlog::error(logTag, "Not enough memory!");
+			error = "Not enough memory!";
+			hlog::error(logTag, error);
 			return result;
 		}
 		if (GetAdaptersInfo(info, &size) == ERROR_BUFFER_OVERFLOW) // gets the size required if necessary
@@ -732,13 +742,15 @@ namespace sakit
 			info = (IP_ADAPTER_INFO*)malloc(size);
 			if (info == NULL)
 			{
-				hlog::error(logTag, "Not enough memory!");
+				error = "Not enough memory!";
+				hlog::error(logTag, error);
 				return result;
 			}
 		}
 		if ((GetAdaptersInfo(info, &size)) != NO_ERROR)
 		{
-			hlog::error(logTag, "Not enough memory!");
+			error = "Not enough memory!";
+			hlog::error(logTag, error);
 			return result;
 		}
 		int comboIndex;

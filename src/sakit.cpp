@@ -23,7 +23,7 @@
 
 namespace sakit
 {
-	static hversion version(1, 2, 0);
+	static hversion version(1, 3, 0);
 	
 	hstr logTag = "sakit";
 	float timeout = 10.0f;
@@ -437,24 +437,24 @@ namespace sakit
 		retryFrequency = hclamp(globalRetryFrequency, 0.000001f, globalTimeout); // frequency can't be larger than the timeout itself
 	}
 
-	harray<NetworkAdapter> getNetworkAdapters()
+	harray<NetworkAdapter> getNetworkAdapters(hstr& error)
 	{
-		return PlatformSocket::getNetworkAdapters();
+		return PlatformSocket::getNetworkAdapters(error);
 	}
 
-	Host resolveHost(Host domain)
+	Host resolveHost(hstr& error, Host domain)
 	{
-		return PlatformSocket::resolveHost(domain);
+		return PlatformSocket::resolveHost(error, domain);
 	}
 
-	Host resolveIp(Host ip)
+	Host resolveIp(hstr& error, Host ip)
 	{
-		return PlatformSocket::resolveIp(ip);
+		return PlatformSocket::resolveIp(error, ip);
 	}
 
-	unsigned short resolveServiceName(chstr serviceName)
+	unsigned short resolveServiceName(hstr& error, chstr serviceName)
 	{
-		return PlatformSocket::resolveServiceName(serviceName);
+		return PlatformSocket::resolveServiceName(error, serviceName);
 	}
 
 	hstr encodeHtmlEntities(chstr string)

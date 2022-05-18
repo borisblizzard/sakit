@@ -132,6 +132,11 @@ namespace sakit
 		{
 			this->state = State::Connected;
 		}
+		if (this->thread->lastError != "")
+		{
+			this->lastError = this->thread->lastError;
+			this->thread->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		// some final data might be available
@@ -210,7 +215,7 @@ namespace sakit
 		lock.release();
 		hstr request = this->_processRequest(method, url, customBody, customHeaders);
 		unsigned short port = (this->url.getPort() == 0 ? this->remotePort : this->url.getPort());
-		bool result = this->socket->connect(this->remoteHost, port, this->localHost, this->localPort, this->timeout, this->retryFrequency);
+		bool result = this->socket->connect(this->lastError, this->remoteHost, port, this->localHost, this->localPort, this->timeout, this->retryFrequency);
 		if (!result)
 		{
 			this->_terminateConnection();
@@ -326,7 +331,7 @@ namespace sakit
 		while (true)
 		{
 			maxCount = HTTP_SOCKET_THREAD_BUFFER_SIZE;
-			hasMoreData = this->socket->receive(&stream, maxCount);
+			hasMoreData = this->socket->receive(this->lastError, &stream, maxCount);
 			if (stream.size() > 0)
 			{
 				stream.rewind();

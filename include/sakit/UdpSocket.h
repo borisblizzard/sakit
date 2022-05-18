@@ -67,6 +67,8 @@ namespace sakit
 		BroadcasterThread* broadcaster;
 		harray<std::pair<Host, Host> > multicastHosts;
 
+		hstr& _getLastError() override;
+
 		void _updateReceiving() override;
 		void _clear();
 		void _activateConnection(Host remoteHost, unsigned short remotePort, Host localHost, unsigned short localPort) override;

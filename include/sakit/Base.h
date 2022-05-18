@@ -35,6 +35,7 @@ namespace sakit
 		HL_DEFINE_GET(unsigned short, localPort, LocalPort);
 		HL_DEFINE_GET(float, timeout, Timeout);
 		HL_DEFINE_GET(float, retryFrequency, RetryFrequency);
+		HL_DEFINE_GET(hstr, lastError, LastError);
 
 		void setTimeout(float timeout, float retryFrequency = 0.01f);
 
@@ -48,6 +49,7 @@ namespace sakit
 		unsigned short localPort;
 		float timeout;
 		float retryFrequency;
+		hstr lastError;
 
 		Base();
 

@@ -42,10 +42,11 @@ namespace sakit
 		unsigned short port = 0;
 		hstream* stream = new hstream();
 		int count = this->maxValue;
+		hstr error;
 		hmutex::ScopeLock lock;
 		while (this->isRunning() && this->executing)
 		{
-			if (this->socket->receiveFrom(stream, host, port) && stream->size() > 0)
+			if (this->socket->receiveFrom(error, stream, host, port) && stream->size() > 0)
 			{
 				stream->rewind();
 				lock.acquire(&this->streamsMutex);
@@ -56,6 +57,12 @@ namespace sakit
 				host = Host();
 				port = 0;
 				stream = new hstream();
+			}
+			else
+			{
+				lock.acquire(&this->resultMutex);
+				this->lastError = error;
+				lock.release();
 			}
 			--count;
 			if (this->maxValue > 0 && count == 0)

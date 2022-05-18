@@ -35,13 +35,13 @@ namespace sakit
 	sakitFnExport float getGlobalTimeout();
 	sakitFnExport float getGlobalRetryFrequency();
 	sakitFnExport void setGlobalTimeout(float globalTimeout, float globalRetryFrequency = 0.01f);
-	sakitFnExport harray<NetworkAdapter> getNetworkAdapters();
+	sakitFnExport harray<NetworkAdapter> getNetworkAdapters(hstr& error);
 	/// @return The IP of the domain/host.
-	sakitFnExport Host resolveHost(Host domain);
+	sakitFnExport Host resolveHost(hstr& error, Host domain);
 	/// @return The domain/host associated with this IP address.
-	sakitFnExport Host resolveIp(Host ip);
+	sakitFnExport Host resolveIp(hstr& error, Host ip);
 	/// @return The port for the given service name.
-	sakitFnExport unsigned short resolveServiceName(chstr serviceName);
+	sakitFnExport unsigned short resolveServiceName(hstr& error, chstr serviceName);
 	/// @note Encodes e.g. " into &quot;
 	sakitFnExport hstr encodeHtmlEntities(chstr string);
 	/// @note Decodes e.g. &quot; into "

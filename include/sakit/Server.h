@@ -43,6 +43,8 @@ namespace sakit
 
 		Server(ServerDelegate* serverDelegate);
 
+		hstr& _getLastError() override;
+
 		bool _canStart(State state);
 		bool _canStop(State state);
 

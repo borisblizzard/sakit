@@ -43,6 +43,8 @@ namespace sakit
 	protected:
 		Connector(PlatformSocket* socket, ConnectorDelegate* connectorDelegate);
 
+		virtual hstr& _getLastError() = 0;
+
 		void _integrate(State* stateValue, hmutex* mutexStateValue, Host* remoteHost, unsigned short* remotePort, Host* localHost, unsigned short* localPort, float* timeout, float* retryFrequency);
 		void _update(float timeDelta = 0.0f);
 

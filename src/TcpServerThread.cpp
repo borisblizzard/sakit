@@ -49,17 +49,19 @@ namespace sakit
 		connections -= tcpSocket;
 		lock.release();
 		lockUpdate.release();
+		hstr error;
 		while (this->isRunning() && this->executing)
 		{
-			if (!this->socket->listen())
+			if (!this->socket->listen(error))
 			{
 				lock.acquire(&this->resultMutex);
 				this->result = State::Failed;
+				this->lastError = error;
 				lock.release();
 				delete tcpSocket;
 				return;
 			}
-			if (this->socket->accept(tcpSocket))
+			if (this->socket->accept(error, tcpSocket))
 			{
 				lock.acquire(&this->socketsMutex);
 				this->sockets += tcpSocket;
@@ -70,6 +72,12 @@ namespace sakit
 				connections -= tcpSocket;
 				lock.release();
 				lockUpdate.release();
+			}
+			else
+			{
+				lock.acquire(&this->resultMutex);
+				this->lastError = error;
+				lock.release();
 			}
 			hthread::sleep(*this->retryFrequency * 1000.0f);
 		}

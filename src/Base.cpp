@@ -64,7 +64,7 @@ namespace sakit
 		int64_t position = stream->position();
 		while (count > 0)
 		{
-			if (!this->socket->send(stream, count, sent))
+			if (!this->socket->send(this->lastError, stream, count, sent))
 			{
 				break;
 			}
@@ -86,7 +86,7 @@ namespace sakit
 		int64_t lastPosition = position;
 		while (true)
 		{
-			if (!this->socket->receive(stream, remainingCount))
+			if (!this->socket->receive(this->lastError, stream, remainingCount))
 			{
 				break;
 			}
@@ -125,7 +125,7 @@ namespace sakit
 		float time = 0.0f;
 		while (true)
 		{
-			if (this->socket->receiveFrom(stream, host, port))
+			if (this->socket->receiveFrom(this->lastError, stream, host, port))
 			{
 				break;
 			}

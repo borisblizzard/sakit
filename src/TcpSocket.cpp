@@ -38,9 +38,14 @@ namespace sakit
 		this->__unregister();
 	}
 
+	hstr& TcpSocket::_getLastError()
+	{
+		return this->lastError;
+	}
+
 	bool TcpSocket::setNagleAlgorithmActive(bool value)
 	{
-		return this->socket->setNagleAlgorithmActive(value);
+		return this->socket->setNagleAlgorithmActive(this->lastError, value);
 	}
 
 	void TcpSocket::update(float timeDelta)
@@ -76,6 +81,11 @@ namespace sakit
 		}
 		this->receiver->result = State::Idle;
 		this->state = (this->state == State::SendingReceiving ? State::Sending : this->idleState);
+		if (this->receiver->lastError != "")
+		{
+			this->lastError = this->receiver->lastError;
+			this->receiver->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		if (stream != NULL)

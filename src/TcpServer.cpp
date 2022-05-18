@@ -63,6 +63,11 @@ namespace sakit
 			this->tcpServerThread->sockets.clear();
 			this->sockets += sockets;
 		}
+		if (this->tcpServerThread->lastError != "")
+		{
+			this->lastError = this->tcpServerThread->lastError;
+			this->tcpServerThread->lastError = "";
+		}
 		lockThreadSockets.release();
 		lockThreadResult.release();
 		lock.release();
@@ -91,13 +96,13 @@ namespace sakit
 		float time = 0.0f;
 		while (true)
 		{
-			if (!this->socket->listen())
+			if (!this->socket->listen(this->lastError))
 			{
 				delete tcpSocket;
 				tcpSocket = NULL;
 				break;
 			}
-			if (this->socket->accept(tcpSocket))
+			if (this->socket->accept(this->lastError, tcpSocket))
 			{
 				this->sockets += tcpSocket;
 				break;

@@ -30,7 +30,7 @@ namespace sakit
 		delete[] this->receiveBuffer;
 	}
 	
-	bool PlatformSocket::_printLastError(chstr basicMessage, int code)
+	bool PlatformSocket::_printLastError(hstr& error, chstr basicMessage, int code)
 	{
 		hstr message;
 		bool print = true;
@@ -78,7 +78,8 @@ namespace sakit
 				message = hstr(code);
 			}
 #endif
-			hlog::error(logTag, printMessage + message);
+			error = printMessage + message;
+			hlog::error(logTag, error);
 		}
 		return print;
 	}

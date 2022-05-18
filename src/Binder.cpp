@@ -108,6 +108,11 @@ namespace sakit
 				*this->_state = State::Bound;
 			}
 		}
+		if (this->_thread->lastError != "")
+		{
+			this->_getLastError() = this->_thread->lastError;
+			this->_thread->lastError = "";
+		}
 		lockThreadResult.release();
 		lock.release();
 		// delegate calls
@@ -145,7 +150,7 @@ namespace sakit
 		}
 		*this->_state = State::Binding;
 		lock.release();
-		bool result = this->_socket->bind(localHost, localPort);
+		bool result = this->_socket->bind(this->_getLastError(), localHost, localPort);
 		lock.acquire(this->_mutexState);
 		if (result)
 		{
