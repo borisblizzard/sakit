@@ -560,7 +560,7 @@ namespace sakit
 		FD_ZERO(&readSet);
 		FD_SET(this->sock, &readSet);
 		int result = select(this->sock + 1, &readSet, NULL, NULL, &interval);
-		if (!this->_checkResult(result, "select()"))
+		if (!this->_checkResult(error, result, "select()"))
 		{
 			return false;
 		}
