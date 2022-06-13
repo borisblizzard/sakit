@@ -168,7 +168,7 @@ namespace sakit
 		else
 		{
 			this->result = State::Failed;
-			this->lastError = "HTTP data not fully received"
+			this->lastError = "HTTP data not fully received";
 			this->socket->disconnect();
 		}
 	}
