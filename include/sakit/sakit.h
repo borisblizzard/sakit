@@ -15,6 +15,7 @@
 
 #include <hltypes/harray.h>
 #include <hltypes/hstring.h>
+#include <hltypes/hversion.h>
 
 #include "Host.h"
 #include "NetworkAdapter.h"
@@ -22,7 +23,8 @@
 
 namespace sakit
 {
-	sakitExport extern hstr logTag;
+	sakitExport extern const hstr logTag;
+	sakitExport extern const hversion version;
 
 	sakitFnExport void init(bool threadedUpdate = false);
 	sakitFnExport bool isInitialized();

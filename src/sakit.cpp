@@ -23,9 +23,9 @@
 
 namespace sakit
 {
-	static hversion version(1, 3, 0);
+	const logTag = "sakit";
+	const hversion version(1, 3, 0);
 	
-	hstr logTag = "sakit";
 	float timeout = 10.0f;
 	float retryFrequency = 0.01f;
 	int bufferSize = 65536;
