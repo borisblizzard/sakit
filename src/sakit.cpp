@@ -23,7 +23,7 @@
 
 namespace sakit
 {
-	const logTag = "sakit";
+	const hstr logTag = "sakit";
 	const hversion version(1, 3, 0);
 	
 	float timeout = 10.0f;
