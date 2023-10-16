@@ -636,7 +636,7 @@ namespace sakit
 		int maxResult = 0;
 		socklen_t addrSize = sizeof(sockaddr_in);
 		Host broadcastIp;
-		harray<Host> ips = adapters.mapped<Host>([](auto adapter) { return adapter.getBroadcastIp(); });
+		harray<Host> ips = adapters.mapped<Host>([](const NetworkAdapter& adapter) { return adapter.getBroadcastIp(); });
 		ips.removeDuplicates(); // to avoid broadcasting on the same IP twice, just to be sure
 		foreach (Host, it, ips)
 		{
