@@ -1,0 +1,23 @@
+/// @file
+/// 
+/// @copyright This program is free software; you can redistribute it and/or modify it under
+/// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
+
+#include "sakit/ServerDelegate.h"
+
+namespace sakit
+{
+	ServerDelegate::ServerDelegate() :
+		BinderDelegate()
+	{
+	}
+
+	void ServerDelegate::onStopped(Server* server)
+	{
+	}
+
+	void ServerDelegate::onStartFailed(Server* server)
+	{
+	}
+
+}

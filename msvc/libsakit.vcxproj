@@ -1,0 +1,147 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugDLL|Win32">
+      <Configuration>DebugDLL</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseDLL|Win32">
+      <Configuration>ReleaseDLL</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugDLL|x64">
+      <Configuration>DebugDLL</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseDLL|x64">
+      <Configuration>ReleaseDLL</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</ProjectGuid>
+    <RootNamespace>sakit</RootNamespace>
+  </PropertyGroup>
+  <Import Project="..\..\hltypes\msvc\props-generic\system.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <Import Project="props\default.props" />
+  <Import Project="..\..\hltypes\msvc\props-generic\platform-$(Platform).props" />
+  <Import Project="..\..\hltypes\msvc\props-generic\configurations.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\..\hltypes\msvc\props-generic\build-defaults.props" />
+  <Import Project="props\configuration.props" />
+  <ItemGroup>
+    <ClInclude Include="..\include\sakit\Base.h" />
+    <ClInclude Include="..\include\sakit\Binder.h" />
+    <ClInclude Include="..\include\sakit\BinderDelegate.h" />
+    <ClInclude Include="..\include\sakit\Connector.h" />
+    <ClInclude Include="..\include\sakit\ConnectorDelegate.h" />
+    <ClInclude Include="..\include\sakit\Host.h" />
+    <ClInclude Include="..\include\sakit\HttpRequest.h" />
+    <ClInclude Include="..\include\sakit\HttpResponse.h" />
+    <ClInclude Include="..\include\sakit\NetworkAdapter.h" />
+    <ClInclude Include="..\include\sakit\sakit.h" />
+    <ClInclude Include="..\include\sakit\sakitExport.h" />
+    <ClInclude Include="..\include\sakit\Server.h" />
+    <ClInclude Include="..\include\sakit\ServerDelegate.h" />
+    <ClInclude Include="..\include\sakit\Socket.h" />
+    <ClInclude Include="..\include\sakit\SocketBase.h" />
+    <ClInclude Include="..\include\sakit\SocketDelegate.h" />
+    <ClInclude Include="..\include\sakit\State.h" />
+    <ClInclude Include="..\include\sakit\TcpServer.h" />
+    <ClInclude Include="..\include\sakit\TcpServerDelegate.h" />
+    <ClInclude Include="..\include\sakit\TcpSocket.h" />
+    <ClInclude Include="..\include\sakit\TcpSocketDelegate.h" />
+    <ClInclude Include="..\include\sakit\UdpServer.h" />
+    <ClInclude Include="..\include\sakit\UdpServerDelegate.h" />
+    <ClInclude Include="..\include\sakit\UdpSocket.h" />
+    <ClInclude Include="..\include\sakit\UdpSocketDelegate.h" />
+    <ClInclude Include="..\src\platform\ifaddrs_android.h" />
+    <ClInclude Include="..\src\platform\PlatformHttp.h" />
+    <ClInclude Include="..\src\platform\PlatformSocket.h" />
+    <ClInclude Include="..\src\sakitUtil.h" />
+    <ClInclude Include="..\src\thread\BinderThread.h" />
+    <ClInclude Include="..\src\thread\BroadcasterThread.h" />
+    <ClInclude Include="..\src\thread\ConnectorThread.h" />
+    <ClInclude Include="..\src\thread\ReceiverThread.h" />
+    <ClInclude Include="..\src\thread\SenderThread.h" />
+    <ClInclude Include="..\src\thread\TcpReceiverThread.h" />
+    <ClInclude Include="..\src\thread\TcpServerThread.h" />
+    <ClInclude Include="..\src\thread\TimedThread.h" />
+    <ClInclude Include="..\src\thread\UdpReceiverThread.h" />
+    <ClInclude Include="..\src\thread\UdpServerThread.h" />
+    <ClInclude Include="..\src\thread\WorkerThread.h" />
+    <ClInclude Include="..\src\version.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\Base.cpp" />
+    <ClCompile Include="..\src\fragment\Binder.cpp" />
+    <ClCompile Include="..\src\fragment\BinderDelegate.cpp" />
+    <ClCompile Include="..\src\fragment\Connector.cpp" />
+    <ClCompile Include="..\src\fragment\ConnectorDelegate.cpp" />
+    <ClCompile Include="..\src\Host.cpp" />
+    <ClCompile Include="..\src\http\HttpRequest.cpp" />
+    <ClCompile Include="..\src\http\HttpResponse.cpp" />
+    <ClCompile Include="..\src\NetworkAdapter.cpp" />
+    <ClCompile Include="..\src\platform\ifaddrs_android.c" />
+    <ClCompile Include="..\src\platform\PlatformHttp.cpp" />
+    <ClCompile Include="..\src\platform\PlatformHttp_Android.cpp" />
+    <ClCompile Include="..\src\platform\PlatformHttp_Win32.cpp" />
+    <ClCompile Include="..\src\platform\PlatformSocket.cpp" />
+    <ClCompile Include="..\src\platform\PlatformSocket_Sock.cpp" />
+    <ClCompile Include="..\src\sakit.cpp" />
+    <ClCompile Include="..\src\server\Server.cpp" />
+    <ClCompile Include="..\src\server\ServerDelegate.cpp" />
+    <ClCompile Include="..\src\server\TcpServer.cpp" />
+    <ClCompile Include="..\src\server\TcpServerDelegate.cpp" />
+    <ClCompile Include="..\src\server\UdpServer.cpp" />
+    <ClCompile Include="..\src\server\UdpServerDelegate.cpp" />
+    <ClCompile Include="..\src\socket\Socket.cpp" />
+    <ClCompile Include="..\src\socket\SocketBase.cpp" />
+    <ClCompile Include="..\src\socket\SocketDelegate.cpp" />
+    <ClCompile Include="..\src\socket\TcpSocket.cpp" />
+    <ClCompile Include="..\src\socket\TcpSocketDelegate.cpp" />
+    <ClCompile Include="..\src\socket\UdpSocket.cpp" />
+    <ClCompile Include="..\src\socket\UdpSocketDelegate.cpp" />
+    <ClCompile Include="..\src\State.cpp" />
+    <ClCompile Include="..\src\thread\BinderThread.cpp" />
+    <ClCompile Include="..\src\thread\BroadcasterThread.cpp" />
+    <ClCompile Include="..\src\thread\ConnectorThread.cpp" />
+    <ClCompile Include="..\src\thread\ReceiverThread.cpp" />
+    <ClCompile Include="..\src\thread\SenderThread.cpp" />
+    <ClCompile Include="..\src\thread\TcpReceiverThread.cpp" />
+    <ClCompile Include="..\src\thread\TcpServerThread.cpp" />
+    <ClCompile Include="..\src\thread\TimedThread.cpp" />
+    <ClCompile Include="..\src\thread\UdpReceiverThread.cpp" />
+    <ClCompile Include="..\src\thread\UdpServerThread.cpp" />
+    <ClCompile Include="..\src\thread\WorkerThread.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\fileproperties.rc">
+      <ExcludedFromBuild Condition="'$(ConfigurationType)'=='StaticLibrary'">true</ExcludedFromBuild>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\hltypes\msvc\libhltypes.vcxproj">
+      <Project>{e4d373bf-e227-48b9-99e6-84987e8674ec}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="..\..\hltypes\msvc\props-generic\final.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

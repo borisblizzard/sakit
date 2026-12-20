@@ -1,26 +1,20 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a base class for all socket operations.
 
 #ifndef SAKIT_BASE_H
 #define SAKIT_BASE_H
 
+#include <mutex>
+
 #include <hltypes/hltypesUtil.h>
-#include <hltypes/hmutex.h>
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 
-#include "Host.h"
-#include "sakitExport.h"
-#include "State.h"
+#include "sakit/Host.h"
+#include "sakit/sakitExport.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
@@ -42,13 +36,13 @@ namespace sakit
 		virtual void update(float timeDelta = 0.0f) = 0;
 
 	protected:
-		PlatformSocket* socket;
-		State state;
-		hmutex mutexState;
+		PlatformSocket* socket = nullptr;
+		State state = State::Idle;
+		std::mutex mutexState;
 		Host localHost;
-		unsigned short localPort;
-		float timeout;
-		float retryFrequency;
+		unsigned short localPort = 0;
+		float timeout = 0.0f;
+		float retryFrequency = 0.0f;
 		hstr lastError;
 
 		Base();
@@ -61,7 +55,7 @@ namespace sakit
 		void __unregister();
 
 	private:
-		Base(const Base& other); // prevents copying
+		Base(const Base& other) = delete;
 
 	};
 

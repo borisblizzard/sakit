@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="Configuration" Condition="$(Configuration.StartsWith('Debug'))">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="$(Configuration.StartsWith('Release'))">
+    <ConfigurationType>Application</ConfigurationType>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\hltypes\msvc\libhltypes.vcxproj">
+      <Project>{e4d373bf-e227-48b9-99e6-84987e8674ec}</Project>
+    </ProjectReference>
+    <ProjectReference Include="libsakit.vcxproj">
+      <Project>{4fc737f1-c7a5-4376-a066-2a32d752a2ff}</Project>
+    </ProjectReference>
+  </ItemGroup>
+</Project>

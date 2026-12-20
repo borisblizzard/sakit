@@ -1,14 +1,7 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a network adapter.
 
 #ifndef SAKIT_NETWORK_ADAPTER_H
 #define SAKIT_NETWORK_ADAPTER_H
@@ -16,15 +9,16 @@
 #include <hltypes/hltypesUtil.h>
 #include <hltypes/hstring.h>
 
-#include "Host.h"
-#include "sakitExport.h"
+#include "sakit/Host.h"
+#include "sakit/sakitExport.h"
 
 namespace sakit
 {
 	class sakitExport NetworkAdapter
 	{
 	public:
-		NetworkAdapter(int comboIndex, int index, chstr name, chstr description, chstr type, Host address, Host mask, Host gateway);
+		NetworkAdapter(int comboIndex, int index, chstr name, chstr description, chstr type,
+			const Host& address, const Host& mask, const Host& gateway);
 
 		HL_DEFINE_GET(int, comboIndex, ComboIndex);
 		HL_DEFINE_GET(int, index, Index);
@@ -37,11 +31,11 @@ namespace sakit
 		Host getBroadcastIp() const;
 
 	protected:
-		int comboIndex;
-		int index;
+		int comboIndex = 0;
+		int index = 0;
 		hstr name;
-		hstr type;
 		hstr description;
+		hstr type;
 		Host address;
 		Host mask;
 		Host gateway;

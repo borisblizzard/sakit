@@ -1,25 +1,17 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines an HTTP response.
 
 #ifndef SAKIT_HTTP_RESPONSE_H
 #define SAKIT_HTTP_RESPONSE_H
 
 #include <hltypes/henum.h>
-#include <hltypes/hltypesUtil.h>
 #include <hltypes/hmap.h>
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 
-#include "sakitExport.h"
+#include "sakit/sakitExport.h"
 
 #define SAKIT_HTTP_RESPONSE_HEADER_ACCESS_CONTROL_ALLOW_ORIGIN "Access-Control-Allow-Origin"
 #define SAKIT_HTTP_RESPONSE_HEADER_ACCEPT_PATCH "Accept-Patch"
@@ -27,7 +19,7 @@
 #define SAKIT_HTTP_RESPONSE_HEADER_AGE "Age"
 #define SAKIT_HTTP_RESPONSE_HEADER_ALLOW "Allow"
 #define SAKIT_HTTP_RESPONSE_HEADER_ALT_SVC "Alt-Svc"
-#define SAKIT_HTTP_RESPONSE_HEADER_CACHE_CONTROLE "Cache-Control"
+#define SAKIT_HTTP_RESPONSE_HEADER_CACHE_CONTROL "Cache-Control"
 #define SAKIT_HTTP_RESPONSE_HEADER_CONNECTION "Connection"
 #define SAKIT_HTTP_RESPONSE_HEADER_CONTENT_DISPOSITION "Content-Disposition"
 #define SAKIT_HTTP_RESPONSE_HEADER_CONTENT_ENCODING "Content-Encoding"
@@ -46,7 +38,7 @@
 #define SAKIT_HTTP_RESPONSE_HEADER_P3P "P3P"
 #define SAKIT_HTTP_RESPONSE_HEADER_PRAGMA "Pragma"
 #define SAKIT_HTTP_RESPONSE_HEADER_PROXY_AUTHENTICATE "Proxy-Authenticate"
-#define SAKIT_HTTP_RESPONSE_HEADER_PUBLIC_KEYS_PINS "Public-Key-Pins"
+#define SAKIT_HTTP_RESPONSE_HEADER_PUBLIC_KEY_PINS "Public-Key-Pins"
 #define SAKIT_HTTP_RESPONSE_HEADER_REFRESH "Refresh"
 #define SAKIT_HTTP_RESPONSE_HEADER_RETRY_AFTER "Retry-After"
 #define SAKIT_HTTP_RESPONSE_HEADER_SERVER "Server"
@@ -63,82 +55,91 @@
 #define SAKIT_HTTP_RESPONSE_HEADER_WWW_AUTHENTICATE "WWW-Authenticate"
 #define SAKIT_HTTP_RESPONSE_HEADER_X_FRAME_OPTIONS "X-Frame-Options"
 
+#define SAKIT_HTTP_DELIMITER "\r\n"
+
 namespace sakit
 {
+	/// @note What arrived for an HttpRequest. It belongs to the request and is deleted when the callback that gets it returns.
 	class sakitExport HttpResponse
 	{
 	public:
-		HL_ENUM_CLASS_PREFIX_DECLARE(sakitExport, Code,
+		HL_ENUM_CLASS_PREFIX_DECLARE_LOOSE(sakitExport, Code, 0,
 		(
-			HL_ENUM_DECLARE(Code, Undefined);
-			HL_ENUM_DECLARE(Code, Continue);
-			HL_ENUM_DECLARE(Code, SwitchingProtocols);
-			HL_ENUM_DECLARE(Code, Ok);
-			HL_ENUM_DECLARE(Code, Created);
-			HL_ENUM_DECLARE(Code, Accepted);
-			HL_ENUM_DECLARE(Code, NonAuthorativeInformation);
-			HL_ENUM_DECLARE(Code, NoContent);
-			HL_ENUM_DECLARE(Code, ResetContent);
-			HL_ENUM_DECLARE(Code, PartialContent);
-			HL_ENUM_DECLARE(Code, MultipleChoices);
-			HL_ENUM_DECLARE(Code, MovedPermanently);
-			HL_ENUM_DECLARE(Code, Found);
-			HL_ENUM_DECLARE(Code, SeeOther);
-			HL_ENUM_DECLARE(Code, NotModified);
-			HL_ENUM_DECLARE(Code, UseProxy);
-			HL_ENUM_DECLARE(Code, TemporaryRedirect);
-			HL_ENUM_DECLARE(Code, BadRequest);
-			HL_ENUM_DECLARE(Code, Unauthorized);
-			HL_ENUM_DECLARE(Code, PaymentRequired);
-			HL_ENUM_DECLARE(Code, Forbidden);
-			HL_ENUM_DECLARE(Code, NotFound);
-			HL_ENUM_DECLARE(Code, MethodNotAllowed);
-			HL_ENUM_DECLARE(Code, NotAcceptable);
-			HL_ENUM_DECLARE(Code, ProxyAuthenticationRequired);
-			HL_ENUM_DECLARE(Code, RequestTimeOut);
-			HL_ENUM_DECLARE(Code, Conflict);
-			HL_ENUM_DECLARE(Code, Gone);
-			HL_ENUM_DECLARE(Code, LengthRequired);
-			HL_ENUM_DECLARE(Code, PreconditionFailed);
-			HL_ENUM_DECLARE(Code, RequestEntityTooLarge);
-			HL_ENUM_DECLARE(Code, RequestUriTooLarge);
-			HL_ENUM_DECLARE(Code, UnsupportedMediaType);
-			HL_ENUM_DECLARE(Code, RequestedRangeNotSatisfiable);
-			HL_ENUM_DECLARE(Code, ExpectationFailed);
-			HL_ENUM_DECLARE(Code, InternalServerError);
-			HL_ENUM_DECLARE(Code, NotImplemented);
-			HL_ENUM_DECLARE(Code, BadGateway);
-			HL_ENUM_DECLARE(Code, ServiceUnavailable);
-			HL_ENUM_DECLARE(Code, GatewayTimeOut);
-			HL_ENUM_DECLARE(Code, HttpVersionNotSupported);
+			(Undefined, 0),
+			(Continue, 100),
+			(SwitchingProtocols, 101),
+			(Processing, 102),
+			(EarlyHints, 103),
+			(Ok, 200),
+			(Created, 201),
+			(Accepted, 202),
+			(NonAuthoritativeInformation, 203),
+			(NoContent, 204),
+			(ResetContent, 205),
+			(PartialContent, 206),
+			(MultiStatus, 207),
+			(AlreadyReported, 208),
+			(ImUsed, 226),
+			(MultipleChoices, 300),
+			(MovedPermanently, 301),
+			(Found, 302),
+			(SeeOther, 303),
+			(NotModified, 304),
+			(UseProxy, 305),
+			(TemporaryRedirect, 307),
+			(PermanentRedirect, 308),
+			(BadRequest, 400),
+			(Unauthorized, 401),
+			(PaymentRequired, 402),
+			(Forbidden, 403),
+			(NotFound, 404),
+			(MethodNotAllowed, 405),
+			(NotAcceptable, 406),
+			(ProxyAuthenticationRequired, 407),
+			(RequestTimeOut, 408),
+			(Conflict, 409),
+			(Gone, 410),
+			(LengthRequired, 411),
+			(PreconditionFailed, 412),
+			(RequestEntityTooLarge, 413),
+			(RequestUriTooLarge, 414),
+			(UnsupportedMediaType, 415),
+			(RequestedRangeNotSatisfiable, 416),
+			(ExpectationFailed, 417),
+			(ImATeapot, 418),
+			(MisdirectedRequest, 421),
+			(UnprocessableContent, 422),
+			(Locked, 423),
+			(FailedDependency, 424),
+			(TooEarly, 425),
+			(UpgradeRequired, 426),
+			(PreconditionRequired, 428),
+			(TooManyRequests, 429),
+			(RequestHeaderFieldsTooLarge, 431),
+			(UnavailableForLegalReasons, 451),
+			(InternalServerError, 500),
+			(NotImplemented, 501),
+			(BadGateway, 502),
+			(ServiceUnavailable, 503),
+			(GatewayTimeOut, 504),
+			(HttpVersionNotSupported, 505),
+			(VariantAlsoNegotiates, 506),
+			(InsufficientStorage, 507),
+			(LoopDetected, 508),
+			(NotExtended, 510),
+			(NetworkAuthenticationRequired, 511)
 		));
 
-		hstr protocol;
-		Code statusCode;
+		/// @note The status as the server sent it, also one that Code does not list.
+		int statusCode = 0;
+		/// @note The reason phrase of the server on Windows and Android, the system's text for the status on Apple.
 		hstr statusMessage;
+		/// @note A header that the server sent several times has its values joined with commas. The platforms spell some names their own way.
 		hmap<hstr, hstr> headers;
 		hstream body;
-		hstream raw;
-		bool headersComplete;
-		bool bodyComplete;
 
-		HttpResponse();
-
-		void clear();
-		void parseFromRaw();
-		bool hasNewData();
-		int consumeNewData();
-
-		HttpResponse* clone() const;
-
-	protected:
-		int chunkSize;
-		int chunkRead;
-		int newDataSize;
-
-		void _getRawData(hstr& data, int& size);
-		void _readHeaders();
-		void _readBody();
+		/// @return Code::Undefined for a status that Code does not list.
+		Code getCode() const;
 
 	};
 

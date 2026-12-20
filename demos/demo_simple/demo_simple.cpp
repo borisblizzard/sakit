@@ -1,9 +1,6 @@
 /// @file
-/// @version 1.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
 
 #define LOG_TAG "demo_simple"
@@ -13,7 +10,8 @@
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 #include <hltypes/hthread.h>
-
+#include <sakit/HttpRequest.h>
+#include <sakit/HttpResponse.h>
 #include <sakit/sakit.h>
 #include <sakit/Socket.h>
 #include <sakit/TcpServer.h>
@@ -24,9 +22,6 @@
 #include <sakit/UdpServerDelegate.h>
 #include <sakit/UdpSocket.h>
 #include <sakit/UdpSocketDelegate.h>
-#include <sakit/HttpResponse.h>
-#include <sakit/HttpSocket.h>
-#include <sakit/HttpSocketDelegate.h>
 
 #define TCP_PORT_SYNC_SERVER 50000
 #define TCP_PORT_ASYNC_SERVER 50001
@@ -41,6 +36,8 @@
 #define UDP_PORT_BROADCAST 51000
 #define UDP_MULTICAST_HOST_ADDRESS "192.168.1.109" // this needs changing depending on the machine
 #define UDP_MULTICAST_ADDRESS "226.2.3.4"
+
+//#define _LOG_VERBOSE
 
 void _printReceived(hstream* stream)
 {
@@ -60,27 +57,28 @@ void _printReceived(hstream* stream)
 class TcpSocketDelegate : public sakit::TcpSocketDelegate
 {
 public:
-	TcpSocketDelegate(chstr name) : sakit::TcpSocketDelegate()
+	TcpSocketDelegate(chstr name) :
+		sakit::TcpSocketDelegate()
 	{
 		this->name = name;
 	}
 
-	void onConnected(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
+	void onConnected(sakit::Connector* connector, const sakit::Host& remoteHost, unsigned short remotePort) override
 	{
 		hlog::writef(LOG_TAG, "- %s connected to '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onDisconnected(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
+	void onDisconnected(sakit::Connector* connector, const sakit::Host& remoteHost, unsigned short remotePort) override
 	{
 		hlog::writef(LOG_TAG, "- %s disconnected from '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onConnectFailed(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
+	void onConnectFailed(sakit::Connector* connector, const sakit::Host& remoteHost, unsigned short remotePort) override
 	{
 		hlog::errorf(LOG_TAG, "- %s connect failed to '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
 
-	void onDisconnectFailed(sakit::Connector* connector, sakit::Host remoteHost, unsigned short remotePort) override
+	void onDisconnectFailed(sakit::Connector* connector, const sakit::Host& remoteHost, unsigned short remotePort) override
 	{
 		hlog::errorf(LOG_TAG, "- %s disconnect failed from '%s:%d'", this->name.cStr(), remoteHost.toString().cStr(), remotePort);
 	}
@@ -124,43 +122,44 @@ protected:
 class UdpSocketDelegate : public sakit::UdpSocketDelegate
 {
 public:
-	UdpSocketDelegate(chstr name) : sakit::UdpSocketDelegate()
+	UdpSocketDelegate(chstr name) :
+		sakit::UdpSocketDelegate()
 	{
 		this->name = name;
 	}
 
-	void onSent(sakit::Socket* socket, int bytes)
+	void onSent(sakit::Socket* socket, int bytes) override
 	{
 		hlog::writef(LOG_TAG, "- %s sent %d bytes ", this->name.cStr(), bytes);
 	}
 
-	void onSendFinished(sakit::Socket* socket)
+	void onSendFinished(sakit::Socket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s send finished", this->name.cStr());
 	}
 
-	void onSendFailed(sakit::Socket* socket)
+	void onSendFailed(sakit::Socket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s send failed", this->name.cStr());
 	}
 
-	void onReceived(sakit::UdpSocket* socket, sakit::Host remoteHost, unsigned short port, hstream* stream)
+	void onReceived(sakit::UdpSocket* socket, const sakit::Host& remoteHost, unsigned short port, hstream* stream) override
 	{
 		hlog::writef(LOG_TAG, "- %s received %d bytes (from '%s:%d'): %d", this->name.cStr(), stream->size(), remoteHost.toString().cStr(), port, stream->size());
 		_printReceived(stream);
 	}
 
-	void onReceiveFinished(sakit::Socket* socket)
+	void onReceiveFinished(sakit::Socket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s receive finished", this->name.cStr());
 	}
 
-	void onBroadcastFinished(sakit::UdpSocket* socket)
+	void onBroadcastFinished(sakit::UdpSocket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s broadcast finished", this->name.cStr());
 	}
 
-	void onBroadcastFailed(sakit::UdpSocket* socket)
+	void onBroadcastFailed(sakit::UdpSocket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- %s broadcast failed", this->name.cStr());
 	}
@@ -176,37 +175,37 @@ UdpSocketDelegate udpClientDelegate("CLIENT");
 
 class TcpServerDelegate : public sakit::TcpServerDelegate
 {
-	void onBound(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onBound(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::writef(LOG_TAG, "- SERVER bound to '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onBindFailed(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onBindFailed(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::errorf(LOG_TAG, "- SERVER bind failed to '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onUnbound(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onUnbound(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::writef(LOG_TAG, "- SERVER unbound from '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onUnbindFailed(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onUnbindFailed(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::errorf(LOG_TAG, "- SERVER unbind failed from '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onStopped(sakit::Server* server)
+	void onStopped(sakit::Server* server) override
 	{
 		hlog::write(LOG_TAG, "- SERVER stopped");
 	}
 
-	void onStartFailed(sakit::Server* server)
+	void onStartFailed(sakit::Server* server) override
 	{
 		hlog::error(LOG_TAG, "- SERVER start failed");
 	}
 
-	void onAccepted(sakit::TcpServer* server, sakit::TcpSocket* socket)
+	void onAccepted(sakit::TcpServer* server, sakit::TcpSocket* socket) override
 	{
 		hlog::writef(LOG_TAG, "- SERVER '%s:%d' accepted connection '%s:%d'", server->getLocalHost().toString().cStr(),
 			server->getLocalPort(), socket->getRemoteHost().toString().cStr(), socket->getRemotePort());
@@ -223,37 +222,37 @@ class TcpServerDelegate : public sakit::TcpServerDelegate
 
 class UdpServerDelegate : public sakit::UdpServerDelegate
 {
-	void onBound(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onBound(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::writef(LOG_TAG, "- SERVER bound to '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onBindFailed(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onBindFailed(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::errorf(LOG_TAG, "- SERVER bind failed to '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onUnbound(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onUnbound(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::writef(LOG_TAG, "- SERVER unbound from '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onUnbindFailed(sakit::Binder* binder, sakit::Host localHost, unsigned short port)
+	void onUnbindFailed(sakit::Binder* binder, const sakit::Host& localHost, unsigned short port) override
 	{
 		hlog::errorf(LOG_TAG, "- SERVER unbind failed from '%s:%d'", localHost.toString().cStr(), port);
 	}
 
-	void onStopped(sakit::Server* server)
+	void onStopped(sakit::Server* server) override
 	{
 		hlog::write(LOG_TAG, "- SERVER stopped");
 	}
 
-	void onStartFailed(sakit::Server* server)
+	void onStartFailed(sakit::Server* server) override
 	{
 		hlog::error(LOG_TAG, "- SERVER running error");
 	}
 
-	void onReceived(sakit::UdpServer* server, sakit::Host remoteHost, unsigned short remotePort, hstream* stream)
+	void onReceived(sakit::UdpServer* server, const sakit::Host& remoteHost, unsigned short remotePort, hstream* stream) override
 	{
 		hlog::writef(LOG_TAG, "- SERVER '%s:%d' received data (from '%s:%d'): %d", server->getLocalHost().toString().cStr(), server->getLocalPort(), remoteHost.toString().cStr(), remotePort, stream->size());
 		_printReceived(stream);
@@ -280,25 +279,6 @@ class UdpServerDelegate : public sakit::UdpServerDelegate
 	}
 
 } udpServerDelegate;
-
-class HttpSocketDelegate : public sakit::HttpSocketDelegate
-{
-public:
-	HttpSocketDelegate() : sakit::HttpSocketDelegate()
-	{
-	}
-
-	void onExecuteCompleted(sakit::HttpSocket* socket, sakit::HttpResponse* response, sakit::Url url)
-	{
-		hlog::debugf(LOG_TAG, "- received %d bytes from %s", response->raw.size(), url.getHost().cStr());
-		hlog::write(LOG_TAG, response->raw.read(1500) + "\n...");
-	}
-
-	void onExecuteFailed(sakit::HttpSocket* socket, sakit::HttpResponse* response, sakit::Url url)
-	{
-	}
-
-} httpSocketDelegate;
 
 void _testAsyncTcpServer()
 {
@@ -327,7 +307,7 @@ void _testAsyncTcpServer()
 					stream.rewind();
 					int sent = client->send(&stream);
 					hlog::write(LOG_TAG, "Client sent: " + hstr(sent));
-					while (server->getSockets().size() == 0)
+					while (server->deleteDisconnectedSockets().size() == 0)
 					{
 						sakit::update();
 						hthread::sleep(100.0f);
@@ -338,7 +318,7 @@ void _testAsyncTcpServer()
 					hlog::write(LOG_TAG, "Client received: " + hstr((int)stream.size()));
 					_printReceived(&stream);
 					hlog::write(LOG_TAG, "Disconnected.");
-					server->getSockets()[0]->disconnect();
+					server->deleteDisconnectedSockets()[0]->disconnect();
 				}
 				server->stopAsync();
 				while (server->isRunning())
@@ -374,8 +354,8 @@ void _testAsyncTcpClient()
 		sakit::TcpSocket* client = new sakit::TcpSocket(&tcpClientDelegate);
 		if (client->connectAsync(sakit::Host::Localhost, TCP_PORT_SYNC_SERVER))
 		{
-			sakit::TcpSocket* accepted = NULL;
-			while (accepted == NULL)
+			sakit::TcpSocket* accepted = nullptr;
+			while (accepted == nullptr)
 			{
 				sakit::update();
 				accepted = server->accept();
@@ -501,7 +481,6 @@ void _testAsyncUdpServer()
 		}
 	}
 	delete server;
-	//*/
 }
 
 void _testAsyncUdpClient()
@@ -614,14 +593,14 @@ void _testUdpMulticast()
 	hlog::debug(LOG_TAG, "");
 	int sent = 0;
 	int received = 0;
-	sakit::UdpSocket* s1 = new sakit::UdpSocket(NULL); // not using any async calls here, no delegate needed
+	sakit::UdpSocket* s1 = new sakit::UdpSocket(nullptr); // not using any async calls here, no delegate needed
 	if (s1->bind(sakit::Host(UDP_MULTICAST_HOST_ADDRESS), UDP_PORT_MULTICAST_CLIENT_1))
 	{
 		hlog::writef(LOG_TAG, "UDP-1 bound to '%s:%d'", s1->getLocalHost().toString().cStr(), s1->getLocalPort());
 		if (s1->joinMulticastGroup(s1->getLocalHost(), sakit::Host(UDP_MULTICAST_ADDRESS)))
 		{
 			hlog::writef(LOG_TAG, "UDP-1 joined multicast group '%s'", UDP_MULTICAST_ADDRESS);
-			sakit::UdpSocket* s2 = new sakit::UdpSocket(NULL); // not using any async calls here, no delegate needed
+			sakit::UdpSocket* s2 = new sakit::UdpSocket(nullptr); // not using any async calls here, no delegate needed
 			if (s2->bind(UDP_PORT_MULTICAST_CLIENT_2))
 			{
 				hlog::writef(LOG_TAG, "UDP-2 bound to '%s:%d'", s2->getLocalHost().toString().cStr(), s2->getLocalPort());
@@ -675,89 +654,59 @@ void _testUdpMulticast()
 	delete s1;
 }
 
-void _testHttpSocket()
+void _testHttpRequest()
 {
 	hlog::debug(LOG_TAG, "");
-	hlog::debug(LOG_TAG, "starting test: blocking HTTP client");
+	hlog::debug(LOG_TAG, "starting test: HTTP request");
 	hlog::debug(LOG_TAG, "");
-	sakit::HttpSocket* client = new sakit::HttpSocket(&httpSocketDelegate);
-	sakit::HttpResponse response;
-	sakit::Url url("http://en.wikipedia.org/wiki/C++#Polymorphism");
+	hurl url("http://en.wikipedia.org/wiki/C++#Polymorphism");
 	hlog::debug(LOG_TAG, "URL: " + url.toString());
-	hmap<hstr, hstr> headers;
-	headers[SAKIT_HTTP_REQUEST_HEADER_USER_AGENT] = "SAKit Demo Simple";
-	/*
-	if (client->executeGet(&response, url, headers))
+#ifdef _LOG_VERBOSE
+	sakit::HttpRequest* request = new sakit::HttpRequest(sakit::HttpRequest::Method::Get, url);
+	request->headers[SAKIT_HTTP_REQUEST_HEADER_USER_AGENT] = "SAKit Demo Simple";
+	bool done = false;
+	request->onCompleted = [&url, &done](sakit::HttpResponse* response)
 	{
-		hlog::debugf(LOG_TAG, "- received %d bytes from %s", response.Raw.size(), url.getHost().cStr());
-		hlog::write(LOG_TAG, response.Raw.read(1500) + "\n...");
-	}
-	else
+		hlog::debugf(LOG_TAG, "- received %d bytes from %s", (int)response->body.size(), url.getHost().cStr());
+		hlog::write(LOG_TAG, response->body.read(1500) + "\n...");
+		done = true;
+	};
+	request->onFailed = [&url, &done](chstr error)
 	{
-		hlog::error(LOG_TAG, "Failed to call " SAKIT_HTTP_REQUEST_GET " on: " + url.getHost());
-	}
-	*/
-	delete client;
-}
-
-void _testAsyncHttpSocket()
-{
-	hlog::debug(LOG_TAG, "");
-	hlog::debug(LOG_TAG, "starting test: async HTTP client");
-	hlog::debug(LOG_TAG, "");
-	sakit::HttpSocket* client = new sakit::HttpSocket(&httpSocketDelegate);
-	sakit::HttpResponse response;
-	sakit::Url url("http://en.wikipedia.org/wiki/C++#Polymorphism");
-	hlog::debug(LOG_TAG, "URL: " + url.toString());
-	hmap<hstr, hstr> headers;
-	headers[SAKIT_HTTP_REQUEST_HEADER_USER_AGENT] = "SAKit Demo Simple";
-	/*
-	if (client->executeGetAsync(url, headers))
+		hlog::error(LOG_TAG, "Failed to call GET on: " + url.getHost() + ", " + error);
+		done = true;
+	};
+	if (request->run() != 0LL)
 	{
-		do
+		while (!done)
 		{
 			sakit::update();
 			hthread::sleep(100.0f);
-		} while (client->isExecuting());
+		}
 	}
-	else
-	{
-		hlog::error(LOG_TAG, "Failed to call " SAKIT_HTTP_REQUEST_GET " on: " + url.getHost());
-	}
-	*/
-	delete client;
+#endif
 }
 
-#ifndef _WINRT
-int main(int argc, char **argv)
-#else
-[Platform::MTAThread]
-int main(Platform::Array<Platform::String^>^ args)
-#endif
+int main(int argc, char** argv)
 {
 	hlog::setLevelDebug(true); // for the nice colors
 	sakit::init();
-#ifndef _WINRT // because TCP servers are not supported on WinRT
 	// TCP tests
 	_testAsyncTcpServer();
 	_testAsyncTcpClient();
-#endif
 	// UDP tests
 	_testAsyncUdpServer();
 	_testAsyncUdpClient();
 	_testUdpBroadcast();
-#ifndef _WINRT // because loopbacks are disabled on WinRT, multicast messages will not arrive and render this test basically useless
 	_testUdpMulticast();
-#endif
 	hlog::warn(LOG_TAG, "Notice how \\0 characters behave properly when sent over network, but are still problematic in strings.");
 	// HTTP tests
 	sakit::setGlobalTimeout(10.0f, 0.01f);
-	_testHttpSocket();
-	_testAsyncHttpSocket();
+	_testHttpRequest();
 	// done
 	hlog::debug(LOG_TAG, "Done.");
 	sakit::destroy();
-#if defined(_WIN32) && !defined(_WINRT)
+#ifdef _WIN32
 	system("pause");
 #endif
 	return 0;

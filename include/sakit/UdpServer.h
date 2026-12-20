@@ -1,21 +1,14 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a UDP server.
 
 #ifndef SAKIT_UDP_SERVER_H
 #define SAKIT_UDP_SERVER_H
 
-#include "sakitExport.h"
-#include "Server.h"
-#include "Socket.h"
+#include "sakit/sakitExport.h"
+#include "sakit/Server.h"
+#include "sakit/Socket.h"
 
 namespace sakit
 {
@@ -34,11 +27,11 @@ namespace sakit
 		bool receive(hstream* stream, Host& remoteHost, unsigned short& remotePort);
 
 	protected:
-		UdpServerThread* udpServerThread;
-		UdpServerDelegate* udpServerDelegate;
+		UdpServerThread* udpServerThread = nullptr;
+		UdpServerDelegate* udpServerDelegate = nullptr;
 
 	private:
-		UdpServer(const UdpServer& other); // prevents copying
+		UdpServer(const UdpServer& other) = delete;
 
 	};
 

@@ -1,0 +1,34 @@
+/// @file
+/// 
+/// @copyright This program is free software; you can redistribute it and/or modify it under
+/// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
+
+#include "sakit/ConnectorDelegate.h"
+
+namespace sakit
+{
+	ConnectorDelegate::ConnectorDelegate()
+	{
+	}
+
+	ConnectorDelegate::~ConnectorDelegate()
+	{
+	}
+
+	void ConnectorDelegate::onConnected(Connector* connector, const Host& remoteHost, unsigned short remotePort)
+	{
+	}
+
+	void ConnectorDelegate::onDisconnected(Connector* connector, const Host& remoteHost, unsigned short remotePort)
+	{
+	}
+
+	void ConnectorDelegate::onConnectFailed(Connector* connector, const Host& remoteHost, unsigned short remotePort)
+	{
+	}
+
+	void ConnectorDelegate::onDisconnectFailed(Connector* connector, const Host& remoteHost, unsigned short remotePort)
+	{
+	}
+
+}

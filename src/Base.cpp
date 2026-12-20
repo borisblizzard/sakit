@@ -1,36 +1,30 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
 
 #include <hltypes/hlog.h>
-#include <hltypes/hmutex.h>
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 
-#include "Base.h"
-#include "PlatformSocket.h"
-#include "sakit.h"
+#include "sakit/Base.h"
+#include "sakit/sakit.h"
+
+#include "platform/PlatformSocket.h"
+#include "sakitUtil.h"
 
 namespace sakit
 {
-	extern harray<Base*> connections;
-	extern hmutex connectionsMutex;
-	extern hmutex updateMutex;
-
 	void Base::__register()
 	{
-		hmutex::ScopeLock lock(&connectionsMutex);
+		std::scoped_lock lock(connectionsMutex);
 		connections += this;
 	}
 
 	void Base::__unregister()
 	{
-		hmutex::ScopeLock lockUpdate(&updateMutex); // prevents deletion while update is still running
-		hmutex::ScopeLock lock(&connectionsMutex);
+		// updateMutex prevents deletion while update is still running
+		std::scoped_lock lock(updateMutex, connectionsMutex);
 		int index = connections.indexOf(this);
 		if (index >= 0)
 		{
@@ -39,12 +33,10 @@ namespace sakit
 	}
 
 	Base::Base() :
-		state(State::Idle),
-		localPort(0)
+		socket(new PlatformSocket()),
+		timeout(sakit::getGlobalTimeout()),
+		retryFrequency(sakit::getGlobalRetryFrequency())
 	{
-		this->socket = new PlatformSocket();
-		this->timeout = sakit::getGlobalTimeout();
-		this->retryFrequency = sakit::getGlobalRetryFrequency();
 	}
 
 	Base::~Base()
@@ -55,7 +47,7 @@ namespace sakit
 	void Base::setTimeout(float timeout, float retryFrequency)
 	{
 		this->timeout = timeout;
-		this->retryFrequency = hmin(retryFrequency, timeout); // frequency can't be larger than the timeout itself
+		this->retryFrequency = hlimitUpper(retryFrequency, timeout); // frequency can't be larger than the timeout itself
 	}
 
 	int Base::_sendDirect(hstream* stream, int count)

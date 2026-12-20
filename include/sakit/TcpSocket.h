@@ -1,35 +1,33 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a socket working over TCP.
 
 #ifndef SAKIT_TCP_SOCKET_H
 #define SAKIT_TCP_SOCKET_H
 
 #include <hltypes/hstream.h>
 
-#include "Connector.h"
-#include "Host.h"
-#include "sakitExport.h"
-#include "Socket.h"
-#include "State.h"
+#include "sakit/Connector.h"
+#include "sakit/Host.h"
+#include "sakit/sakitExport.h"
+#include "sakit/Socket.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
 	class ConnectorThread;
 	class TcpReceiverThread;
+	class TcpServer;
+	class TcpServerThread;
 	class TcpSocketDelegate;
 
 	class sakitExport TcpSocket : public Socket, public Connector
 	{
 	public:
+		friend class TcpServerThread;
+		friend class TcpServer;
+
 		TcpSocket(TcpSocketDelegate* socketDelegate);
 		~TcpSocket();
 
@@ -43,8 +41,11 @@ namespace sakit
 		bool startReceiveAsync(int maxCount = 0);
 
 	protected:
-		TcpSocketDelegate* tcpSocketDelegate;
-		TcpReceiverThread* tcpReceiver;
+		TcpSocketDelegate* tcpSocketDelegate = nullptr;
+		TcpReceiverThread* tcpReceiver = nullptr;
+		bool internalSocket = false;
+
+		TcpSocket(TcpSocketDelegate* socketDelegate, bool internalSocket);
 
 		hstr& _getLastError() override;
 
@@ -53,7 +54,7 @@ namespace sakit
 		void _activateConnection(Host remoteHost, unsigned short remotePort, Host localHost, unsigned short localPort) override;
 
 	private:
-		TcpSocket(const TcpSocket& other); // prevents copying
+		TcpSocket(const TcpSocket& other) = delete;
 
 	};
 

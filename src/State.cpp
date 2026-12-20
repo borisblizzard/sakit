@@ -1,45 +1,22 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
 
-#include "State.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
-	HL_ENUM_CLASS_DEFINE(State,
-	(
-		HL_ENUM_DEFINE(State, Idle);
-		HL_ENUM_DEFINE(State, Binding);
-		HL_ENUM_DEFINE(State, Bound);
-		HL_ENUM_DEFINE(State, Unbinding);
-		HL_ENUM_DEFINE(State, Connecting);
-		HL_ENUM_DEFINE(State, Connected);
-		HL_ENUM_DEFINE(State, Disconnecting);
-		HL_ENUM_DEFINE(State, Running);
-		HL_ENUM_DEFINE(State, Sending);
-		HL_ENUM_DEFINE(State, Receiving);
-		HL_ENUM_DEFINE(State, SendingReceiving);
-		HL_ENUM_DEFINE(State, Finished);
-		HL_ENUM_DEFINE(State, Failed);
-
-		harray<State> State::allowedBindStates;
-		harray<State> State::allowedUnbindStates;
-		harray<State> State::allowedConnectStates;
-		harray<State> State::allowedDisconnectStates;
-		harray<State> State::allowedSendStatesBasic;
-		harray<State> State::allowedReceiveStatesBasic;
-		harray<State> State::allowedStopReceiveStates;
-		harray<State> State::allowedSetDestinationStates;
-		harray<State> State::allowedJoinMulticastGroupStates;
-		harray<State> State::allowedLeaveMulticastGroupStates;
-		harray<State> State::allowedServerStartStates;
-		harray<State> State::allowedServerStopStates;
-		harray<State> State::allowedHttpExecuteStates;
-		harray<State> State::allowedHttpAbortStates;
-
-	));
+	harray<State> _State::allowedBindStates = { State::Idle };
+	harray<State> _State::allowedUnbindStates = { State::Bound };
+	harray<State> _State::allowedConnectStates = { State::Idle };
+	harray<State> _State::allowedDisconnectStates = { State::Connected };
+	harray<State> _State::allowedSendStatesBasic = { State::Receiving };
+	harray<State> _State::allowedReceiveStatesBasic = { State::Sending };
+	harray<State> _State::allowedStopReceiveStates = { State::Receiving, State::SendingReceiving };
+	harray<State> _State::allowedSetDestinationStates = { State::Bound };
+	harray<State> _State::allowedJoinMulticastGroupStates = { State::Bound, State::Sending, State::Receiving, State::SendingReceiving };
+	harray<State> _State::allowedLeaveMulticastGroupStates = { State::Bound, State::Sending, State::Receiving, State::SendingReceiving };
+	harray<State> _State::allowedServerStartStates = { State::Bound };
+	harray<State> _State::allowedServerStopStates = { State::Running };
 }

@@ -1,48 +1,49 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
 
 #define __HL_INCLUDE_PLATFORM_HEADERS
-#include <hltypes/hlog.h>
-#include <hltypes/hmap.h>
 #include <hltypes/hplatform.h>
-#include <hltypes/hstring.h>
-
-#include "PlatformSocket.h"
-#include "sakit.h"
-#include "Socket.h"
-#include "State.h"
-
 #ifndef _WIN32
 #include <unistd.h>
 #endif
 
+#include <hltypes/hlog.h>
+#include <hltypes/hmap.h>
+#include <hltypes/hstring.h>
+
+#include "sakit/sakit.h"
+#include "sakit/Socket.h"
+
+#include "platform/PlatformHttp.h"
+#include "platform/PlatformSocket.h"
+#include "sakitUtil.h"
+#include "version.h"
+
 namespace sakit
 {
 	const hstr logTag = "sakit";
-	const hversion version(1, 3, 0);
+	const hversion version(VERSION_MAJOR, VERSION_MINOR, VERSION_REVISION);
 	
+	bool initialized = false;
 	float timeout = 10.0f;
 	float retryFrequency = 0.01f;
 	int bufferSize = 65536;
 	harray<Base*> connections;
-	hmutex connectionsMutex;
-	hmutex updateMutex;
-	hmap<unsigned int, hstr> mapping;
+	std::mutex connectionsMutex;
+	std::mutex updateMutex;
+	hmap<char32_t, hstr> mapping;
 	/// @note Used for optimization to avoid hstr::fromUnicode() calls.
 	hmap<hstr, hstr> reverseMapping;
-	hthread* _updateThread;
+	hthread* _updateThread = nullptr;
 
 	void _asyncUpdate(hthread* thread);
 	void _internalUpdate(float timeDelta);
 
 	bool isInitialized()
 	{
-		return mapping.size() > 0;
+		return initialized;
 	}
 	
 	void init(bool threadedUpdate)
@@ -50,6 +51,7 @@ namespace sakit
 		hlog::write(logTag, "Initializing Socket Abstraction Kit: " + version.toString());
 		bufferSize = 65536;
 		PlatformSocket::platformInit();
+		PlatformHttp::platformInit();
 		// all 254 HTML entities as per HTML 4.0 specification
 		mapping[0x22u] = "quot";
 		mapping[0x26u] = "amp";
@@ -305,36 +307,15 @@ namespace sakit
 		mapping[0x2663u] = "clubs";
 		mapping[0x2665u] = "hearts";
 		mapping[0x2666u] = "diams";
-		foreach_map (unsigned int, hstr, it, mapping)
+		for (auto const& [key, value] : mapping)
 		{
-			reverseMapping[it->second] = hstr::fromUnicode(it->first);
+			reverseMapping[value] = hstr::fromUnicode(key);
 		}
-		// init states
-		State::allowedBindStates += State::Idle;
-		State::allowedUnbindStates += State::Bound;
-		State::allowedConnectStates += State::Idle;
-		State::allowedDisconnectStates += State::Connected;
-		State::allowedSendStatesBasic += State::Receiving;
-		State::allowedReceiveStatesBasic += State::Sending;
-		State::allowedStopReceiveStates += State::Receiving;
-		State::allowedStopReceiveStates += State::SendingReceiving;
-		State::allowedSetDestinationStates += State::Bound;
-		State::allowedJoinMulticastGroupStates += State::Bound;
-		State::allowedJoinMulticastGroupStates += State::Sending;
-		State::allowedJoinMulticastGroupStates += State::Receiving;
-		State::allowedJoinMulticastGroupStates += State::SendingReceiving;
-		State::allowedLeaveMulticastGroupStates += State::Bound;
-		State::allowedLeaveMulticastGroupStates += State::Sending;
-		State::allowedLeaveMulticastGroupStates += State::Receiving;
-		State::allowedLeaveMulticastGroupStates += State::SendingReceiving;
-		State::allowedServerStartStates += State::Bound;
-		State::allowedServerStopStates += State::Running;
-		State::allowedHttpExecuteStates += State::Idle;
-		State::allowedHttpExecuteStates += State::Connected;
-		State::allowedHttpAbortStates += State::Running;
+		initialized = true;
 		// threading
 		if (threadedUpdate)
 		{
+			hlog::warn(logTag, "Activating threaded update. Be careful of race conditions within callbacks and mutex deadlocks. Better not create any sockets in callbacks.");
 			_updateThread = new hthread(&_asyncUpdate, "SAKit async update");
 			_updateThread->start();
 		}
@@ -343,19 +324,10 @@ namespace sakit
 	hstr getHostName()
 	{
 #ifdef _WIN32
-#ifndef _WINRT
 		char buff[MAX_COMPUTERNAME_LENGTH + 1] = {0};
-		DWORD size = MAX_COMPUTERNAME_LENGTH;		
+		DWORD size = MAX_COMPUTERNAME_LENGTH;
 		GetComputerNameA(buff, &size);
 		return buff;
-#else
-		Windows::Foundation::Collections::IVectorView<HostName^>^ vector = Windows::Networking::Connectivity::NetworkInformation::GetHostNames();
-		if (vector->Size == 0)
-		{
-			return "";
-		}
-		return _HL_PSTR_TO_HSTR(vector->First()->Current->DisplayName);
-#endif
 #else
 		char buff[65] = {0};
 		gethostname(buff, 64);
@@ -366,13 +338,16 @@ namespace sakit
 	void destroy()
 	{
 		hlog::write(logTag, "Destroying Socket Abstraction Kit.");
+		initialized = false;
 		mapping.clear();
-		if (_updateThread != NULL)
+		if (_updateThread != nullptr)
 		{
 			_updateThread->join();
 			delete _updateThread;
-			_updateThread = NULL;
+			_updateThread = nullptr;
 		}
+		PlatformHttp::destroy();
+		PlatformHttp::platformDestroy();
 		PlatformSocket::platformDestroy();
 		if (connections.size() > 0)
 		{
@@ -382,24 +357,32 @@ namespace sakit
 
 	void _internalUpdate(float timeDelta)
 	{
-		hmutex::ScopeLock lockUpdate(&updateMutex);
-		hmutex::ScopeLock lock(&connectionsMutex);
-		harray<Base*> _connections = connections;
-		lock.release();
-		foreach (Base*, it, _connections)
+		std::scoped_lock updateLock(updateMutex);
+		harray<Base*> _connections;
 		{
-			(*it)->update(timeDelta);
+			std::scoped_lock connectionsLock(connectionsMutex);
+			_connections = connections;
 		}
+		for (Base* connection : _connections)
+		{
+			connection->update(timeDelta);
+		}
+		PlatformHttp::update();
 	}
 
 	void update(float timeDelta)
 	{
-		if (_updateThread != NULL)
+		if (_updateThread != nullptr)
 		{
 			hlog::warn(logTag, "Calling update() does nothing when threaded update is active!");
 			return;
 		}
-		_internalUpdate(timeDelta);
+		harray<Base*> _connections = connections;
+		for (Base* connection : _connections)
+		{
+			connection->update(timeDelta);
+		}
+		PlatformHttp::update();
 	}
 
 	void _asyncUpdate(hthread* thread)
@@ -431,10 +414,15 @@ namespace sakit
 		return retryFrequency;
 	}
 
-	void setGlobalTimeout(float globalTimeout, float globalRetryFrequency)
+	void setGlobalTimeout(float globalTimeout)
 	{
 		timeout = globalTimeout;
-		retryFrequency = hclamp(globalRetryFrequency, 0.000001f, globalTimeout); // frequency can't be larger than the timeout itself
+	}
+
+	void setGlobalTimeout(float globalTimeout, float globalRetryFrequency)
+	{
+		setGlobalTimeout(globalTimeout);
+		retryFrequency = std::clamp(globalRetryFrequency, 0.000001f, globalTimeout); // frequency can't be larger than the timeout itself
 	}
 
 	harray<NetworkAdapter> getNetworkAdapters(hstr& error)
@@ -460,7 +448,7 @@ namespace sakit
 	hstr encodeHtmlEntities(chstr string)
 	{
 		harray<hstr> result; // adding stuff to an array is much faster than concatenating strings
-		std::basic_string<unsigned int> chars = string.uStr();
+		std::basic_string<char32_t> chars = string.uStr();
 		unsigned int start = 0;
 		hstr entity;
 		for_itert (unsigned int, i, 0, chars.size())
@@ -487,12 +475,10 @@ namespace sakit
 	hstr decodeHtmlEntities(chstr string)
 	{
 		harray<hstr> result; // adding stuff to an array is much faster than concatenating strings
-		hstr entity;
 		int start = 0;
-		int index = 0;
 		while (start <= string.size())
 		{
-			index = string.indexOf('&', start);
+			int index = string.indexOf('&', start);
 			if (index < 0)
 			{
 				break;
@@ -505,17 +491,17 @@ namespace sakit
 				result += '&';
 				break;
 			}
-			entity = string(start, index - start);
+			hstr entity = string(start, index - start);
 			start = index + 1;
 			if (entity.startsWith('#'))
 			{
 				if (entity[1] != 'x')
 				{
-					result += hstr::fromUnicode((unsigned int)entity(1, -1));
+					result += hstr::fromUnicode((char32_t)(unsigned int)entity(1, -1));
 				}
 				else
 				{
-					result += hstr::fromUnicode(entity(2, -1).unhex());
+					result += hstr::fromUnicode((char32_t)entity(2, -1).parseHexBytes());
 				}
 			}
 			else if (reverseMapping.hasKey(entity))

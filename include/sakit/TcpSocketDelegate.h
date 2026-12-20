@@ -1,14 +1,7 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a TCP socket delegate.
 
 #ifndef SAKIT_TCP_SOCKET_DELEGATE_H
 #define SAKIT_TCP_SOCKET_DELEGATE_H
@@ -16,10 +9,10 @@
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 
-#include "ConnectorDelegate.h"
-#include "Host.h"
-#include "sakitExport.h"
-#include "SocketDelegate.h"
+#include "sakit/ConnectorDelegate.h"
+#include "sakit/Host.h"
+#include "sakit/sakitExport.h"
+#include "sakit/SocketDelegate.h"
 
 namespace sakit
 {

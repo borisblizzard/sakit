@@ -1,25 +1,18 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a socket working over UDP.
 
 #ifndef SAKIT_UDP_SOCKET_H
 #define SAKIT_UDP_SOCKET_H
 
 #include <hltypes/hstream.h>
 
-#include "Binder.h"
-#include "Host.h"
-#include "NetworkAdapter.h"
-#include "sakitExport.h"
-#include "Socket.h"
+#include "sakit/Binder.h"
+#include "sakit/Host.h"
+#include "sakit/NetworkAdapter.h"
+#include "sakit/sakitExport.h"
+#include "sakit/Socket.h"
 
 namespace sakit
 {
@@ -62,9 +55,9 @@ namespace sakit
 		bool leaveMulticastGroup(Host interfaceHost, Host groupAddress);
 
 	protected:
-		UdpSocketDelegate* udpSocketDelegate;
-		UdpReceiverThread* udpReceiver;
-		BroadcasterThread* broadcaster;
+		UdpSocketDelegate* udpSocketDelegate = nullptr;
+		UdpReceiverThread* udpReceiver = nullptr;
+		BroadcasterThread* broadcaster = nullptr;
 		harray<std::pair<Host, Host> > multicastHosts;
 
 		hstr& _getLastError() override;
@@ -73,12 +66,12 @@ namespace sakit
 		void _clear();
 		void _activateConnection(Host remoteHost, unsigned short remotePort, Host localHost, unsigned short localPort) override;
 
-		bool _canSetDestination(State state);
-		bool _canJoinMulticastGroup(State state);
-		bool _canLeaveMulticastGroup(State state);
+		bool _canSetDestination(State state) const;
+		bool _canJoinMulticastGroup(State state) const;
+		bool _canLeaveMulticastGroup(State state) const;
 
 	private:
-		UdpSocket(const UdpSocket& other); // prevents copying
+		UdpSocket(const UdpSocket& other) = delete;
 
 	};
 

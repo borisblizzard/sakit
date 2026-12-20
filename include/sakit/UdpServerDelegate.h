@@ -1,22 +1,15 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a UDP server delegate.
 
 #ifndef SAKIT_UDP_SERVER_DELEGATE_H
 #define SAKIT_UDP_SERVER_DELEGATE_H
 
 #include <hltypes/hstream.h>
 
-#include "sakitExport.h"
-#include "ServerDelegate.h"
+#include "sakit/sakitExport.h"
+#include "sakit/ServerDelegate.h"
 
 namespace sakit
 {
@@ -28,7 +21,7 @@ namespace sakit
 	public:
 		UdpServerDelegate();
 
-		virtual void onReceived(UdpServer* server, Host remoteHost, unsigned short remotePort, hstream* stream);
+		virtual void onReceived(UdpServer* server, const Host& remoteHost, unsigned short remotePort, hstream* stream);
 
 	};
 

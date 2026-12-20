@@ -1,22 +1,15 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a connector fragment.
 
 #ifndef SAKIT_CONNECTOR_H
 #define SAKIT_CONNECTOR_H
 
-#include <hltypes/hmutex.h>
+#include <mutex>
 
-#include "sakitExport.h"
-#include "State.h"
+#include "sakit/sakitExport.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
@@ -45,26 +38,26 @@ namespace sakit
 
 		virtual hstr& _getLastError() = 0;
 
-		void _integrate(State* stateValue, hmutex* mutexStateValue, Host* remoteHost, unsigned short* remotePort, Host* localHost, unsigned short* localPort, float* timeout, float* retryFrequency);
+		void _integrate(State* stateValue, std::mutex* mutexStateValue, Host* remoteHost, unsigned short* remotePort, Host* localHost, unsigned short* localPort, float* timeout, float* retryFrequency);
 		void _update(float timeDelta = 0.0f);
 
-		bool _canConnect(State state);
-		bool _canDisconnect(State state);
+		bool _canConnect(State state) const;
+		bool _canDisconnect(State state) const;
 
 	private:
-		Connector(const Connector& other); // prevents copying
+		Connector(const Connector& other) = delete;
 
-		PlatformSocket* _socket;
-		State* _state;
-		hmutex* _mutexState;
-		Host* _remoteHost;
-		unsigned short* _remotePort;
-		Host* _localHost;
-		unsigned short* _localPort;
-		float* _timeout;
-		float* _retryFrequency;
-		ConnectorThread* _thread;
-		ConnectorDelegate* _connectorDelegate;
+		PlatformSocket* _socket = nullptr;
+		State* _state = nullptr;
+		std::mutex* _mutexState = nullptr;
+		Host* _remoteHost = nullptr;
+		unsigned short* _remotePort = nullptr;
+		Host* _localHost = nullptr;
+		unsigned short* _localPort = nullptr;
+		float* _timeout = nullptr;
+		float* _retryFrequency = nullptr;
+		ConnectorThread* _thread = nullptr;
+		ConnectorDelegate* _connectorDelegate = nullptr;
 
 	};
 

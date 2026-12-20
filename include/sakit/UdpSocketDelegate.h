@@ -1,14 +1,7 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a UDP socket delegate.
 
 #ifndef SAKIT_UDP_SOCKET_DELEGATE_H
 #define SAKIT_UDP_SOCKET_DELEGATE_H
@@ -16,10 +9,10 @@
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 
-#include "BinderDelegate.h"
-#include "Host.h"
-#include "sakitExport.h"
-#include "SocketDelegate.h"
+#include "sakit/BinderDelegate.h"
+#include "sakit/Host.h"
+#include "sakit/sakitExport.h"
+#include "sakit/SocketDelegate.h"
 
 namespace sakit
 {
@@ -30,7 +23,7 @@ namespace sakit
 	public:
 		UdpSocketDelegate();
 
-		virtual void onReceived(UdpSocket* socket, Host remoteHost, unsigned short remotePort, hstream* stream);
+		virtual void onReceived(UdpSocket* socket, const Host& remoteHost, unsigned short remotePort, hstream* stream);
 
 		virtual void onBroadcastFinished(UdpSocket* socket);
 		virtual void onBroadcastFailed(UdpSocket* socket);

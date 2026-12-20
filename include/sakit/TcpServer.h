@@ -1,20 +1,13 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a TCP server.
 
 #ifndef SAKIT_TCP_SERVER_H
 #define SAKIT_TCP_SERVER_H
 
-#include "sakitExport.h"
-#include "Server.h"
+#include "sakit/sakitExport.h"
+#include "sakit/Server.h"
 
 namespace sakit
 {
@@ -29,7 +22,8 @@ namespace sakit
 		TcpServer(TcpServerDelegate* serverDelegate, TcpSocketDelegate* acceptedDelegate);
 		~TcpServer();
 
-		harray<TcpSocket*> getSockets();
+		/// @return The sockets that are still connected.
+		harray<TcpSocket*> deleteDisconnectedSockets();
 
 		void update(float timeDelta = 0.0f) override;
 
@@ -37,14 +31,14 @@ namespace sakit
 
 	protected:
 		harray<TcpSocket*> sockets;
-		TcpServerThread* tcpServerThread;
-		TcpServerDelegate* tcpServerDelegate;
-		TcpSocketDelegate* acceptedDelegate;
+		TcpServerThread* tcpServerThread = nullptr;
+		TcpServerDelegate* tcpServerDelegate = nullptr;
+		TcpSocketDelegate* acceptedDelegate = nullptr;
 
 		void _updateSockets();
 
 	private:
-		TcpServer(const TcpServer& other); // prevents copying
+		TcpServer(const TcpServer& other) = delete;
 
 	};
 

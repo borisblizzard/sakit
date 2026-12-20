@@ -1,22 +1,15 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a binder fragment.
 
 #ifndef SAKIT_BINDER_H
 #define SAKIT_BINDER_H
 
-#include <hltypes/hmutex.h>
+#include <mutex>
 
-#include "sakitExport.h"
-#include "State.h"
+#include "sakit/sakitExport.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
@@ -47,22 +40,22 @@ namespace sakit
 
 		virtual hstr& _getLastError() = 0;
 
-		void _integrate(State* stateValue, hmutex* mutexStateValue, Host* localHost, unsigned short* localPort);
+		void _integrate(State* stateValue, std::mutex* mutexStateValue, Host* localHost, unsigned short* localPort);
 		void _update(float timeDelta = 0.0f);
 
-		bool _canBind(State state);
-		bool _canUnbind(State state);
+		bool _canBind(State state) const;
+		bool _canUnbind(State state) const;
 
 	private:
-		Binder(const Binder& other); // prevents copying
+		Binder(const Binder& other) = delete;
 
-		PlatformSocket* _socket;
-		State* _state;
-		hmutex* _mutexState;
-		Host* _localHost;
-		unsigned short* _localPort;
-		BinderThread* _thread;
-		BinderDelegate* _binderDelegate;
+		PlatformSocket* _socket = nullptr;
+		State* _state = nullptr;
+		std::mutex* _mutexState = nullptr;
+		Host* _localHost = nullptr;
+		unsigned short* _localPort = nullptr;
+		BinderThread* _thread = nullptr;
+		BinderDelegate* _binderDelegate = nullptr;
 
 	};
 

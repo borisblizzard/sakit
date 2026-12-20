@@ -1,27 +1,21 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a basic socket class.
 
 #ifndef SAKIT_SOCKET_H
 #define SAKIT_SOCKET_H
 
+#include <mutex>
+
 #include <hltypes/hltypesUtil.h>
-#include <hltypes/hmutex.h>
 #include <hltypes/hstream.h>
 #include <hltypes/hstring.h>
 #include <hltypes/hthread.h>
 
-#include "sakitExport.h"
-#include "SocketBase.h"
-#include "State.h"
+#include "sakit/sakitExport.h"
+#include "sakit/SocketBase.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
@@ -48,12 +42,12 @@ namespace sakit
 		bool stopReceiveAsync();
 
 	protected:
-		SocketDelegate* socketDelegate;
-		SenderThread* sender;
-		ReceiverThread* receiver;
-		State idleState;
+		SocketDelegate* socketDelegate = nullptr;
+		SenderThread* sender = nullptr;
+		ReceiverThread* receiver = nullptr;
+		State idleState = State::Idle;
 
-		Socket(SocketDelegate* socketDelegate, State idleState);
+		Socket(SocketDelegate* socketDelegate, const State& idleState);
 
 		int _send(hstream* stream, int count) override;
 		bool _prepareReceive(hstream* stream);
@@ -65,14 +59,14 @@ namespace sakit
 
 		bool _checkStartReceiveStatus(State receiverState);
 
-		bool _canSend(State state);
-		bool _canReceive(State state);
-		bool _canStopReceive(State state);
+		bool _canSend(State state) const;
+		bool _canReceive(State state) const;
+		bool _canStopReceive(State state) const;
 		bool _checkSendParameters(hstream* stream, int count);
 		bool _checkReceiveParameters(hstream* stream);
 
 	private:
-		Socket(const Socket& other); // prevents copying
+		Socket(const Socket& other) = delete;
 
 	};
 

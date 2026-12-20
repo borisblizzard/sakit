@@ -1,14 +1,7 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines global functions for init and destroy.
 
 #ifndef SAKIT_H
 #define SAKIT_H
@@ -17,9 +10,9 @@
 #include <hltypes/hstring.h>
 #include <hltypes/hversion.h>
 
-#include "Host.h"
-#include "NetworkAdapter.h"
-#include "sakitExport.h"
+#include "sakit/Host.h"
+#include "sakit/NetworkAdapter.h"
+#include "sakit/sakitExport.h"
 
 namespace sakit
 {
@@ -30,13 +23,14 @@ namespace sakit
 	sakitFnExport bool isInitialized();
 	sakitFnExport void destroy();
 	sakitFnExport hstr getHostName();
-	/// @brief A call to this function will trigger delegate callbacks.
+	/// @brief A call to this function will trigger delegate callbacks and the callbacks of HTTP requests.
 	sakitFnExport void update(float timeDelta = 0.0f);
 	sakitFnExport int getBufferSize();
 	sakitFnExport void setBufferSize(int value);
 	sakitFnExport float getGlobalTimeout();
 	sakitFnExport float getGlobalRetryFrequency();
-	sakitFnExport void setGlobalTimeout(float globalTimeout, float globalRetryFrequency = 0.01f);
+	sakitFnExport void setGlobalTimeout(float globalTimeout);
+	sakitFnExport void setGlobalTimeout(float globalTimeout, float globalRetryFrequency);
 	sakitFnExport harray<NetworkAdapter> getNetworkAdapters(hstr& error);
 	/// @return The IP of the domain/host.
 	sakitFnExport Host resolveHost(hstr& error, Host domain);

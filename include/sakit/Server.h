@@ -1,25 +1,18 @@
 /// @file
-/// @version 1.3
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Defines a generic server.
 
 #ifndef SAKIT_SERVER_H
 #define SAKIT_SERVER_H
 
 #include <hltypes/hltypesUtil.h>
 
-#include "Base.h"
-#include "Binder.h"
-#include "Host.h"
-#include "sakitExport.h"
-#include "State.h"
+#include "sakit/Base.h"
+#include "sakit/Binder.h"
+#include "sakit/Host.h"
+#include "sakit/sakitExport.h"
+#include "sakit/State.h"
 
 namespace sakit
 {
@@ -39,19 +32,19 @@ namespace sakit
 		bool stopAsync();
 
 	protected:
-		WorkerThread* serverThread;
+		WorkerThread* serverThread = nullptr;
 
 		Server(ServerDelegate* serverDelegate);
 
 		hstr& _getLastError() override;
 
-		bool _canStart(State state);
-		bool _canStop(State state);
+		bool _canStart(State state) const;
+		bool _canStop(State state) const;
 
 	private:
-		Server(const Server& other); // prevents copying
+		Server(const Server& other) = delete;
 
-		ServerDelegate* serverDelegate;
+		ServerDelegate* serverDelegate = nullptr;
 
 	};
 

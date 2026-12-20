@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="DebugDLL" />
+    <BuildType Name="Release" />
+    <BuildType Name="ReleaseDLL" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="../hltypes/msvc/libhltypes.vcxproj" Id="e4d373bf-e227-48b9-99e6-84987e8674ec" />
+  <Project Path="msvc/demo_simple.vcxproj" Id="8ed4edb5-7c0e-411f-bcc6-e96882cc73f3" />
+  <Project Path="msvc/libsakit.vcxproj" Id="4fc737f1-c7a5-4376-a066-2a32d752a2ff" />
+</Solution>
